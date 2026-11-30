@@ -44,6 +44,7 @@
     { "id": "HiddenLevel", "type": "int", "value": "element.hidden.level", "order": 18 },
     { "id": "HouseLevel", "type": "int", "value": "element.house.level", "order": 19 },
     { "id": "LockedLevel", "type": "int", "value": "element.locked.level", "order": 19 },
+    { "id": "RestrictedLevel", "type": "int", "value": "element.restricted.level", "order": 19 },
     { "id": "LivesMax", "type": "int", "value": "lives_max", "order": 21 },
     { "id": "LivesRefillMinutes", "type": "int", "value": "life_refill_minutes", "order": 22 },
     { "id": "LivesRefillCoinCost", "type": "int", "value": "lives_refill_coin_cost", "order": 38 },

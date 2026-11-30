@@ -19,7 +19,8 @@ namespace Game.Domain
     /// <summary>A tube as written in a level. <see cref="Contents"/> runs closed end → mouth.</summary>
     public sealed class TubeSpec
     {
-        public TubeSpec(GridPos mouth, TubeDirection direction, int capacity, IReadOnlyList<BuddySpec> contents, SquadColor? houseColor, int ice = 0)
+        public TubeSpec(GridPos mouth, TubeDirection direction, int capacity, IReadOnlyList<BuddySpec> contents, SquadColor? houseColor, int ice = 0,
+            SquadColor? blocked = null)
         {
             Mouth = mouth;
             Direction = direction;
@@ -27,6 +28,7 @@ namespace Game.Domain
             Contents = contents;
             HouseColor = houseColor;
             Ice = ice;
+            Blocked = blocked;
         }
 
         /// <summary>The tube cell touching the plaza.</summary>
@@ -43,6 +45,9 @@ namespace Game.Domain
 
         /// <summary>Above 0 ⇒ a Locked Container: frozen until this many squads clear (Squad Sort GDD §1.4).</summary>
         public int Ice { get; }
+
+        /// <summary>Non-null ⇒ a Restricted Container: buddies of this colour can never enter (Squad Sort GDD §1.4).</summary>
+        public SquadColor? Blocked { get; }
     }
 
     public readonly struct PlazaBuddySpec

@@ -93,6 +93,14 @@ namespace Game.Views
         [SerializeField] private float _iceCountSize = 64f;
         [SerializeField] private int _iceShards = 10;
 
+        [Header("Restricted Container (no-entry sign)")]
+        [Tooltip("Diameter of the round sign standing at the container's opening, world units.")]
+        [SerializeField] private float _signSize = 78f;
+        [SerializeField] private Color _signRim = new Color(1f, 1f, 1f, 1f);
+        [SerializeField] private Color _signBar = new Color(1f, 1f, 1f, 1f);
+        [Tooltip("How long one flash of the sign lasts when a group of its colour is kept out, seconds.")]
+        [SerializeField] private float _signFlash = 0.18f;
+
         [Header("Fit (world units)")]
         [SerializeField] private float _marginSide;
         [SerializeField] private float _marginTop;
@@ -483,6 +491,60 @@ namespace Game.Views
             }
         }
 
+        // ------------------------------------------------------------------ Restricted Container (Squad Sort GDD 1.4, 3.3)
+
+        /// <summary>
+        /// Stand a round no-entry sign in colour <paramref name="colorId"/> at the tube's opening: buddies of that colour can
+        /// never walk in. The sign sits on the rim, square to the camera, so the tube itself still reads as open.
+        /// </summary>
+        public void SetTubeSign(int tube, int colorId)
+        {
+            if (!_tubes.TryGetValue(tube, out TubeParts t) || t.Sign != null) return;
+            var sign = new GameObject("Sign").transform;
+            sign.gameObject.layer = t.Frame.gameObject.layer;
+            sign.SetParent(t.Frame, false);
+            sign.localPosition = new Vector3(0f, _trayWallHeight + _signSize * 0.25f, -t.Length * 0.5f);   // centred on the opening
+            sign.rotation = Quaternion.identity;
+            Color face = _look.SquadColor(colorId);
+
+            // round: spheres flattened toward the camera
+            MeshRenderer rim = BoardPiece.Create("Rim", sign, _lit, Vector3.one * _signSize, _signSize * 0.5f, new Vector3(0f, 0f, 4f), _signRim);
+            rim.transform.localScale = new Vector3(1f, 1f, 0.12f);
+            MeshRenderer disc = BoardPiece.Create("Face", sign, _lit, Vector3.one * (_signSize * 0.8f), _signSize * 0.4f, Vector3.zero, face);
+            disc.transform.localScale = new Vector3(1f, 1f, 0.12f);
+            MeshRenderer bar = BoardPiece.Create("Bar", sign, _lit, new Vector3(_signSize * 0.56f, _signSize * 0.16f, 4f), _signSize * 0.06f,
+                new Vector3(0f, 0f, -6f), _signBar);
+            foreach (MeshRenderer r in new[] { rim, disc, bar }) r.sortingOrder = 3;
+            t.Sign = sign;
+            t.SignFace = disc;
+            t.SignColor = face;
+        }
+
+        /// <summary>The sign kept a group of its colour out: it flashes and gives a little shake, twice.</summary>
+        public void FlashTubeSign(int tube)
+        {
+            if (!_tubes.TryGetValue(tube, out TubeParts t) || t.Sign == null) return;
+            Transform sign = t.Sign;
+            MeshRenderer face = t.SignFace;
+            Color rest = t.SignColor;
+            Color hot = Color.Lerp(rest, Color.white, 0.65f);
+            LMotion.Create(0f, 2f, _signFlash * 2f)
+                .WithOnComplete(() =>
+                {
+                    if (sign == null) return;
+                    sign.localScale = Vector3.one;
+                    BoardPiece.SetColor(face, rest);
+                })
+                .Bind(k =>
+                {
+                    if (sign == null) return;
+                    float pulse = Mathf.Sin(Mathf.Repeat(k, 1f) * Mathf.PI);   // 0 → 1 → 0, twice
+                    sign.localScale = Vector3.one * (1f + 0.22f * pulse);
+                    sign.rotation = Quaternion.Euler(0f, 0f, Mathf.Sin(k * Mathf.PI * 4f) * 10f * pulse);
+                    BoardPiece.SetColor(face, Color.Lerp(rest, hot, pulse));
+                });
+        }
+
         /// <summary>Shrink the tube away after <paramref name="delay"/> seconds.</summary>
         public void RemoveTube(int tube, float delay)
         {
@@ -713,6 +775,9 @@ namespace Game.Views
             public float Length { get; }
             public GameObject House { get; set; }
             public IceParts Ice { get; set; }
+            public Transform Sign { get; set; }
+            public MeshRenderer SignFace { get; set; }
+            public Color SignColor { get; set; }
         }
 
         private sealed class IceParts

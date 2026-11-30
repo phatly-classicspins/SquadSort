@@ -24,6 +24,8 @@ namespace Game.Domain
     /// <item>A <c>CurtainFeatureData</c> locks the tube in a house of <c>UnlockColorIndex</c>'s colour (GDD §2.2b-12).</item>
     /// <item>A <c>BarrierFeatureData</c> freezes the tube as a Locked Container (Squad Sort GDD §1.4): it thaws after
     /// <c>count</c> squads clear (1 when the field is missing). <see cref="LevelPack.LockedContainers"/> counts them.</item>
+    /// <item>A <c>RestrictedFeatureData</c> makes it a Restricted Container (Squad Sort GDD §1.4): pets of <c>ColorIndex</c>'s
+    /// colour can never enter. It may not start holding that colour.</item>
     /// <item><c>keyColors</c>, <c>offset</c>, <c>holes</c> and <c>levelDuration</c> have no rule in this game and are ignored.</item>
     /// <item>The pack names no Add Container position, so the spare tube goes to the free slot nearest the plaza's middle.</item>
     /// </list>
@@ -98,12 +100,14 @@ namespace Game.Domain
 
                 SquadColor? house = null;
                 int ice = 0;
+                SquadColor? blocked = null;
                 if (box.TryGetValue("features", out object f) && f is List<object> features)
                     foreach (object feature in features)
                     {
                         var fd = Obj(feature, "a feature");
                         string type = fd.TryGetValue("type", out object t) && t is string ts ? ts : string.Empty;
                         if (type == "CurtainFeatureData") house = ColorOf(Int(Field(fd, "UnlockColorIndex")));
+                        else if (type == "RestrictedFeatureData") blocked = ColorOf(Int(Field(fd, "ColorIndex")));
                         else if (type == "BarrierFeatureData")
                         {
                             ice = Math.Max(1, OptInt(fd, "count", 1));
@@ -111,7 +115,9 @@ namespace Game.Domain
                         }
                     }
 
-                tubes.Add(new TubeSpec(mouth, dir, Board.SquadSize, contents, house, ice));
+                if (blocked.HasValue && contents.Exists(b => b.Color == blocked.Value))
+                    throw new FormatException($"{name}: the container at {mouth} refuses {blocked.Value} but starts holding it");
+                tubes.Add(new TubeSpec(mouth, dir, Board.SquadSize, contents, house, ice, blocked));
             }
 
             if (tubes.Count == 0) throw new FormatException($"{name}: no containers");

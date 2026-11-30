@@ -28,5 +28,6 @@ namespace Game.Gen
         public static readonly AudioKey SfxHouseOpen      = new("sfx_house_open");
         public static readonly AudioKey SfxIceCrack       = new("sfx_ice_crack");
         public static readonly AudioKey SfxIceBreak       = new("sfx_ice_break");
+        public static readonly AudioKey SfxEntryBlocked   = new("sfx_entry_blocked");
     }
 }

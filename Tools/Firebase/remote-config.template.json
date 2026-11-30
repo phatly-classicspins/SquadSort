@@ -289,6 +289,13 @@
           },
           "description": "SqadSort config key element.locked.level",
           "valueType": "NUMBER"
+        },
+        "element_restricted_level": {
+          "defaultValue": {
+            "value": "30"
+          },
+          "description": "SqadSort config key element.restricted.level",
+          "valueType": "NUMBER"
         }
       }
     },

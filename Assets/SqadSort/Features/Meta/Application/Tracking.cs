@@ -128,7 +128,8 @@ namespace Game.Application
 
         /// <summary>An element as a feature, the name it has in the save.</summary>
         public static string Element(ElementId id) =>
-            id == ElementId.Hidden ? "element_hidden" : id == ElementId.House ? "element_house" : "element_locked";
+            id == ElementId.Hidden ? "element_hidden" : id == ElementId.House ? "element_house"
+            : id == ElementId.Locked ? "element_locked" : "element_restricted";
     }
 
     /// <summary>

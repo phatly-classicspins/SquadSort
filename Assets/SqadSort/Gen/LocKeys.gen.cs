@@ -51,6 +51,9 @@ namespace Game.Gen
         public static readonly LocKey ElementLockedName          = new("element.locked.name");
         public static readonly LocKey ElementLockedTip           = new("element.locked.tip");
         public static readonly LocKey ElementLockedTutorial      = new("element.locked.tutorial");
+        public static readonly LocKey ElementRestrictedName      = new("element.restricted.name");
+        public static readonly LocKey ElementRestrictedTip       = new("element.restricted.tip");
+        public static readonly LocKey ElementRestrictedTutorial  = new("element.restricted.tutorial");
         public static readonly LocKey ElementUnlockOk            = new("element.unlock.ok");
         public static readonly LocKey ElementUnlockTitle         = new("element.unlock.title");
         public static readonly LocKey FtueL1Goal                 = new("ftue.l1.goal");

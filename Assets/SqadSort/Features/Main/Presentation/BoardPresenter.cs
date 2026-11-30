@@ -52,6 +52,9 @@ namespace Game.Presentation
         /// <summary>Raised when an armed Shuffle ends — used on a tube, or cancelled.</summary>
         public event Action ShufflePickEnded;
 
+        /// <summary>A Restricted Container's sign kept a group out (its index): the screen sounds Entry Blocked.</summary>
+        public event Action<int> EntryBlocked;
+
         /// <summary>Raised when an armed Remove ends — used on a buddy, or cancelled.</summary>
         public event Action RemovePickEnded;
 
@@ -125,6 +128,7 @@ namespace Game.Presentation
                 if (tube.Locked) _view.SetTubeHouse(tube.Index, (int)tube.HouseColor.Value);
                 else ShowTubeBuddies(tube);
                 if (tube.Frozen) _view.SetTubeIce(tube.Index, tube.Ice);
+                if (tube.Blocked.HasValue) _view.SetTubeSign(tube.Index, (int)tube.Blocked.Value);
             }
 
             foreach (PlazaCell cell in board.Plaza)
@@ -254,7 +258,7 @@ namespace Game.Presentation
             if (GuidedTube >= 0 && tube != GuidedTube) return; // FTUE: only the pointed tube
             MoveResult result = _session.TapTube(tube);
             if (result.Accepted) Apply(result);
-            else Refuse(result.Reject, FrontGroup(tube));
+            else Refuse(result, FrontGroup(tube));
         }
 
         /// <summary>A Center Floor tile was tapped: every floor buddy of the colour standing there walks into a container that
@@ -281,7 +285,7 @@ namespace Game.Presentation
             if (buddy == null) return;   // an empty tile does nothing
             MoveResult result = _session.TapPlaza(cell);
             if (result.Accepted) Apply(result);
-            else Refuse(result.Reject, FloorGroup(buddy.Color));
+            else Refuse(result, FloorGroup(buddy.Color));
         }
 
         // The armed Remove on a buddy: the squad forms and clears; refused, the buddy winces and Remove stays armed.
@@ -318,13 +322,23 @@ namespace Game.Presentation
             return ids;
         }
 
-        /// <summary>The tap was refused: the floor flashes when it is full, otherwise the group winces.</summary>
-        private void Refuse(RejectReason reason, List<int> group)
+        /// <summary>The tap was refused: the floor flashes when it is full, otherwise the group winces (and a Restricted
+        /// Container that kept it out flashes its sign).</summary>
+        private void Refuse(MoveResult result, List<int> group)
         {
+            Blocked(result.BlockedTube);
+            RejectReason reason = result.Reject;
             if (reason == RejectReason.NoSpace && group.Count > 0) _view.PlayRejected(group[0]);
             else
                 foreach (int id in group)
                     _view.WinceBuddy(id);
+        }
+
+        private void Blocked(int tube)
+        {
+            if (tube < 0) return;
+            _view.FlashTubeSign(tube);
+            EntryBlocked?.Invoke(tube);
         }
 
         // ------------------------------------------------------------------ replay
@@ -332,6 +346,7 @@ namespace Game.Presentation
         private void Apply(MoveResult result, ReplayKind kind = ReplayKind.Move)
         {
             Board board = _session.Board;
+            Blocked(result.BlockedTube);
 
             float settled = 0f;
             int version = _replayVersion;

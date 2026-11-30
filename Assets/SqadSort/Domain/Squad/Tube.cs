@@ -10,7 +10,8 @@ namespace Game.Domain
     {
         private readonly List<Buddy> _slots;
 
-        internal Tube(int index, GridPos mouth, TubeDirection direction, int capacity, SquadColor? houseColor, bool isSpare, int ice = 0)
+        internal Tube(int index, GridPos mouth, TubeDirection direction, int capacity, SquadColor? houseColor, bool isSpare, int ice = 0,
+            SquadColor? blocked = null)
         {
             Index = index;
             Mouth = mouth;
@@ -20,6 +21,7 @@ namespace Game.Domain
             Locked = houseColor.HasValue;
             IsSpare = isSpare;
             Ice = ice < 0 ? 0 : ice;
+            Blocked = blocked;
             _slots = new List<Buddy>(capacity);
         }
 
@@ -44,6 +46,14 @@ namespace Game.Domain
         public int Ice { get; internal set; }
 
         public bool Frozen => Ice > 0;
+
+        /// <summary>
+        /// Restricted Container (Squad Sort GDD §1.4): the one colour that may never walk in, for the whole level; null for a
+        /// plain tube. Every other colour follows the entry rule, and its own front group still walks out as usual.
+        /// </summary>
+        public SquadColor? Blocked { get; }
+
+        public bool Refuses(SquadColor color) => Blocked.HasValue && Blocked.Value == color;
 
         /// <summary>True for a tube added by the Add Container booster.</summary>
         public bool IsSpare { get; }
@@ -92,7 +102,7 @@ namespace Game.Domain
 
         internal Tube CloneWithBuddies()
         {
-            var t = new Tube(Index, Mouth, Direction, Capacity, HouseColor, IsSpare, Ice) { Locked = Locked, Cleared = Cleared };
+            var t = new Tube(Index, Mouth, Direction, Capacity, HouseColor, IsSpare, Ice, Blocked) { Locked = Locked, Cleared = Cleared };
             foreach (Buddy b in _slots) t._slots.Add(b.Clone());
             return t;
         }

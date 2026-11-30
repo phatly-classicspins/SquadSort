@@ -23,6 +23,7 @@ namespace SqadSort.SkuHeadlessTests.Meta
             Assert.That(svc.UnlockElementsFor(8), Is.Empty, "replaying level 8 shows no popup");
             Assert.That(svc.UnlockElementsFor(20), Is.EqualTo(new[] { ElementId.House }));
             Assert.That(svc.UnlockElementsFor(25), Is.EqualTo(new[] { ElementId.Locked }));
+            Assert.That(svc.UnlockElementsFor(30), Is.EqualTo(new[] { ElementId.Restricted }));
         }
 
         [Test]
@@ -49,14 +50,16 @@ namespace SqadSort.SkuHeadlessTests.Meta
         [TestCase(19, 12, 12, ElementId.House)]
         [TestCase(20, 1, 5, ElementId.Locked)]
         [TestCase(24, 5, 5, ElementId.Locked)]
+        [TestCase(25, 1, 5, ElementId.Restricted)]
+        [TestCase(29, 5, 5, ElementId.Restricted)]
         public void Progress_bar_follows_the_gdd_formula(int won, int current, int total, ElementId next)
         {
             Assert.That(tuning.ElementProgress(won, out int c, out int t, out var n), Is.True);
             Assert.That((c, t, n), Is.EqualTo((current, total, next)));
         }
 
-        [TestCase(25)]
         [TestCase(30)]
+        [TestCase(40)]
         public void Progress_bar_is_hidden_once_every_element_is_out(int won) =>
             Assert.That(tuning.ElementProgress(won, out _, out _, out _), Is.False);
     }

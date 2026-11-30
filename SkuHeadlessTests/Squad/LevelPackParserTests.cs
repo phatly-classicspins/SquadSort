@@ -67,6 +67,13 @@ namespace SqadSort.SkuHeadlessTests.Squad
         }
 
         [Test]
+        public void A_restricted_feature_names_the_colour_that_cannot_enter()
+        {
+            string pack = Pack.Replace(@"""features"": [] },", @"""features"": [ { ""type"": ""RestrictedFeatureData"", ""ColorIndex"": 0 } ] },");
+            Assert.That(LevelPackParser.Parse(pack).Levels.Single().Tubes[0].Blocked, Is.EqualTo(SquadColor.Red));
+        }
+
+        [Test]
         public void Difficulty_and_name_come_through()
         {
             Assert.That(Level.Difficulty, Is.EqualTo(LevelDifficulty.Hard));

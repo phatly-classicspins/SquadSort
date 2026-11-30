@@ -26,6 +26,7 @@
     { "id": "SfxRemove", "value": "sfx_remove", "order": 15 },
     { "id": "SfxHouseOpen", "value": "sfx_house_open", "order": 16 },
     { "id": "SfxIceCrack", "value": "sfx_ice_crack", "order": 17 },
-    { "id": "SfxIceBreak", "value": "sfx_ice_break", "order": 18 }
+    { "id": "SfxIceBreak", "value": "sfx_ice_break", "order": 18 },
+    { "id": "SfxEntryBlocked", "value": "sfx_entry_blocked", "order": 19 }
   ]
 }
