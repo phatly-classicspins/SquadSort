@@ -81,6 +81,12 @@ Mỗi ô chứa tối đa **1 nhân vật**. Nhân vật có **màu** (video: t�
     Popup "House Unlocked!": "Complete the matching color to open the house and free the characters inside."
 
 ### 2.3 Thao tác — chọn rồi thả (đổi 2026-11-19)
+> **2026-11-30 — bộ level của designer** (Google Sheet "Squad Sort", tab Level Config): 40 level thay cho 100 level bản
+> Android; sau level 40 lặp 21–40 theo GDD. Bố cục level 1–29 và 31–40 giữ như cũ, designer đổi nhà / thêm ống băng
+> (`LockedFeatureData`, `Count`) / ống cấm màu (`RestrictedFeatureData`, `BlockColorIndex`); level 30 làm mới với một ống
+> trống cấm cam. Có ống vừa là nhà vừa cấm màu (36, 39). Các ghi chú bên dưới về Barrier, level 25 đổi nhà và level 30 cấm đỏ
+> không còn áp dụng. Solver giải được cả 40 level.
+>
 > **2026-11-30 — Restricted Container (ống cấm màu)** theo GDD Squad Sort §1.4: ống có biển cấm một màu ở miệng; màu đó không
 > bao giờ vào được (đi ra sàn hoặc ống khác, biển nháy và kêu Entry Blocked), các màu khác theo luật thường, nhóm đầu ống vẫn đi ra
 > được. Remove không chọn ống đó cho màu bị cấm. Mở ở level 30 (chủ dự án chốt, `element.restricted.level`). Bộ level gốc không có

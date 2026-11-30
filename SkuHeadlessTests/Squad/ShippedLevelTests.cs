@@ -22,9 +22,9 @@ namespace SqadSort.SkuHeadlessTests.Squad
         /// Reported as Ignored, never as a pass. Empty: every pack level is decided with the one-tap moves.</summary>
         private static readonly HashSet<int> Undecided = new HashSet<int>();
 
-        /// <summary>Pack levels that need more than the solver's default budget (one-tap moves, 2026-11-27): Level099 solves
-        /// in 144 taps after about 570,000 states.</summary>
-        private static readonly Dictionary<int, int> BigBudget = new Dictionary<int, int> { [99] = 1000000 };
+        /// <summary>Pack levels that need more than the solver's default budget. Empty since the designer's 40-level set
+        /// (2026-11-30) replaced the 100 Android levels.</summary>
+        private static readonly Dictionary<int, int> BigBudget = new Dictionary<int, int>();
 
         [Test]
         public void ThereAreLevels() => Assert.That(Pack.Levels.Count, Is.GreaterThanOrEqualTo(8));
