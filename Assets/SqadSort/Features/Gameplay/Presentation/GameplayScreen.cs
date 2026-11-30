@@ -365,9 +365,11 @@ namespace Game.Presentation
         private static LocKey BoosterTip(Booster id) =>
             id == Booster.Undo ? LocKeys.BoosterHandTip : id == Booster.Shuffle ? LocKeys.BoosterShuffleTip : LocKeys.BoosterRemoveTip;
 
-        private static LocKey ElementName(ElementId id) => id == ElementId.Hidden ? LocKeys.ElementHiddenStackName : LocKeys.ElementHiddenPoleName;
+        private static LocKey ElementName(ElementId id) =>
+            id == ElementId.Hidden ? LocKeys.ElementHiddenStackName : id == ElementId.House ? LocKeys.ElementHiddenPoleName : LocKeys.ElementIceName;
 
-        private static LocKey ElementTip(ElementId id) => id == ElementId.Hidden ? LocKeys.ElementHiddenStackTip : LocKeys.ElementHiddenPoleTip;
+        private static LocKey ElementTip(ElementId id) =>
+            id == ElementId.Hidden ? LocKeys.ElementHiddenStackTip : id == ElementId.House ? LocKeys.ElementHiddenPoleTip : LocKeys.ElementIceTip;
 
         private void ShowLives()
         {
@@ -1043,6 +1045,12 @@ namespace Game.Presentation
             if (result.RevealedBuddies.Count > 0) FeedbackLater(settled, _feedback.Revealed);
             if (result.ClearedTubes.Count > 0 && kind != ReplayKind.Remove) FeedbackLater(settled, _feedback.SquadCompleted);
             if (result.OpenedHouses.Count > 0) FeedbackLater(cleared, _feedback.HouseOpened);
+            if (result.IcedTubes.Count > 0)
+            {
+                bool broke = false;
+                foreach (int tube in result.IcedTubes) broke |= !_session.Board.Tubes[tube].Frozen;
+                FeedbackLater(cleared, broke ? _feedback.IceBroke : _feedback.IceCracked);
+            }
         }
 
         private void FeedbackLater(float seconds, Action play)
@@ -1227,7 +1235,7 @@ namespace Game.Presentation
         // ------------------------------------------------------------------ new element guide (CardSlot)
 
         // Hidden: light the tube whose front group hides a "?" behind it. House: light the tube that can complete the house's
-        // colour (the hand on it) and the house itself. Not a gate: the board takes taps as usual and the first move hides it.
+        // colour (the hand on it) and the house itself. Locked Container: light the frozen tube. Not a gate: the board takes taps as usual and the first move hides it.
         private void ShowElementTutorial(ElementId id)
         {
             HideElementTutorial();
@@ -1240,6 +1248,11 @@ namespace Game.Presentation
                 for (int i = 0; i < tubes.Count && lit.width <= 0f; i++)
                     if (tubes[i].IsActive && tubes[i].Top != null && !tubes[i].Top.Hidden && tubes[i].Slots.Any(b => b.Hidden))
                         lit = TubePopupRect(i);
+            }
+            else if (id == ElementId.Locked)
+            {
+                for (int i = 0; i < tubes.Count && lit.width <= 0f; i++)
+                    if (tubes[i].Frozen) lit = TubePopupRect(i);
             }
             else
             {
@@ -1258,7 +1271,8 @@ namespace Game.Presentation
             _elementTutorial = Object.Instantiate(_hud.ElementTutorial, _layers.GetHost(RenderLayers.Popup), false);
             _layers.Stamp(_elementTutorial.gameObject, RenderLayers.Popup);
             _elementTutorial.Init(null);
-            var hint = _loc.Get(id == ElementId.Hidden ? LocKeys.ElementHiddenStackTutorial : LocKeys.ElementLockedTutorial);
+            var hint = _loc.Get(id == ElementId.Hidden ? LocKeys.ElementHiddenStackTutorial
+                : id == ElementId.House ? LocKeys.ElementLockedTutorial : LocKeys.ElementIceTutorial);
             if (element.width > 0f) _elementTutorial.SetPairedTargets(lit, element, hint);
             else _elementTutorial.SetTarget(lit, hint);
             _elementTutorialMoves = _session.MovesMade;

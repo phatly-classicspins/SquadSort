@@ -10,7 +10,7 @@ namespace Game.Domain
     {
         private readonly List<Buddy> _slots;
 
-        internal Tube(int index, GridPos mouth, TubeDirection direction, int capacity, SquadColor? houseColor, bool isSpare)
+        internal Tube(int index, GridPos mouth, TubeDirection direction, int capacity, SquadColor? houseColor, bool isSpare, int ice = 0)
         {
             Index = index;
             Mouth = mouth;
@@ -19,6 +19,7 @@ namespace Game.Domain
             HouseColor = houseColor;
             Locked = houseColor.HasValue;
             IsSpare = isSpare;
+            Ice = ice < 0 ? 0 : ice;
             _slots = new List<Buddy>(capacity);
         }
 
@@ -36,13 +37,21 @@ namespace Game.Domain
         /// <summary>True once its squad completed and the tube left the board.</summary>
         public bool Cleared { get; internal set; }
 
+        /// <summary>
+        /// Locked Container (Squad Sort GDD §1.4): squads still to clear before the ice breaks; 0 = no ice. While frozen the
+        /// tube cannot be tapped and nothing enters, but its buddies show through the ice (asleep).
+        /// </summary>
+        public int Ice { get; internal set; }
+
+        public bool Frozen => Ice > 0;
+
         /// <summary>True for a tube added by the Add Container booster.</summary>
         public bool IsSpare { get; }
 
         public int Count => _slots.Count;
         public int Free => Capacity - _slots.Count;
         public bool IsEmpty => _slots.Count == 0;
-        public bool IsActive => !Cleared && !Locked;
+        public bool IsActive => !Cleared && !Locked && Ice == 0;
 
         /// <summary>Slot 0 is the closed end.</summary>
         public IReadOnlyList<Buddy> Slots => _slots;
@@ -83,7 +92,7 @@ namespace Game.Domain
 
         internal Tube CloneWithBuddies()
         {
-            var t = new Tube(Index, Mouth, Direction, Capacity, HouseColor, IsSpare) { Locked = Locked, Cleared = Cleared };
+            var t = new Tube(Index, Mouth, Direction, Capacity, HouseColor, IsSpare, Ice) { Locked = Locked, Cleared = Cleared };
             foreach (Buddy b in _slots) t._slots.Add(b.Clone());
             return t;
         }

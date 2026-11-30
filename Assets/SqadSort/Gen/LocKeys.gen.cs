@@ -44,6 +44,9 @@ namespace Game.Gen
         public static readonly LocKey ElementHiddenStackName     = new("element.hidden_stack.name");
         public static readonly LocKey ElementHiddenStackTip      = new("element.hidden_stack.tip");
         public static readonly LocKey ElementHiddenStackTutorial = new("element.hidden_stack.tutorial");
+        public static readonly LocKey ElementIceName             = new("element.ice.name");
+        public static readonly LocKey ElementIceTip              = new("element.ice.tip");
+        public static readonly LocKey ElementIceTutorial         = new("element.ice.tutorial");
         public static readonly LocKey ElementLockCount           = new("element.lock_count");
         public static readonly LocKey ElementLockedName          = new("element.locked.name");
         public static readonly LocKey ElementLockedTip           = new("element.locked.tip");

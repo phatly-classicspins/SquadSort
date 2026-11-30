@@ -22,8 +22,9 @@ namespace Game.Domain
     /// <see cref="TubeDirection.Down"/>); any other side is read from the plaza cell beside it.</item>
     /// <item><c>pets</c> run closed end → mouth (the last one is the front), each a colour index; <c>hidden</c> non-zero ⇒ "?".</item>
     /// <item>A <c>CurtainFeatureData</c> locks the tube in a house of <c>UnlockColorIndex</c>'s colour (GDD §2.2b-12).</item>
-    /// <item><c>BarrierFeatureData</c>, <c>keyColors</c>, <c>offset</c>, <c>holes</c> and <c>levelDuration</c> have no rule
-    /// in this game yet and are ignored — <see cref="LevelPack.IgnoredBarriers"/> counts the barriers.</item>
+    /// <item>A <c>BarrierFeatureData</c> freezes the tube as a Locked Container (Squad Sort GDD §1.4): it thaws after
+    /// <c>count</c> squads clear (1 when the field is missing). <see cref="LevelPack.LockedContainers"/> counts them.</item>
+    /// <item><c>keyColors</c>, <c>offset</c>, <c>holes</c> and <c>levelDuration</c> have no rule in this game and are ignored.</item>
     /// <item>The pack names no Add Container position, so the spare tube goes to the free slot nearest the plaza's middle.</item>
     /// </list>
     /// </summary>
@@ -96,16 +97,21 @@ namespace Game.Domain
                     contents.Add(new BuddySpec(ColorOf(Int(pets[i])), i < hidden.Count && Int(hidden[i]) != 0));
 
                 SquadColor? house = null;
+                int ice = 0;
                 if (box.TryGetValue("features", out object f) && f is List<object> features)
                     foreach (object feature in features)
                     {
                         var fd = Obj(feature, "a feature");
                         string type = fd.TryGetValue("type", out object t) && t is string ts ? ts : string.Empty;
                         if (type == "CurtainFeatureData") house = ColorOf(Int(Field(fd, "UnlockColorIndex")));
-                        else if (type == "BarrierFeatureData") barriers++;
+                        else if (type == "BarrierFeatureData")
+                        {
+                            ice = Math.Max(1, OptInt(fd, "count", 1));
+                            barriers++;
+                        }
                     }
 
-                tubes.Add(new TubeSpec(mouth, dir, Board.SquadSize, contents, house));
+                tubes.Add(new TubeSpec(mouth, dir, Board.SquadSize, contents, house, ice));
             }
 
             if (tubes.Count == 0) throw new FormatException($"{name}: no containers");
@@ -319,15 +325,15 @@ namespace Game.Domain
     /// <summary>The parsed level pack, in pack order (level 1 first).</summary>
     public sealed class LevelPack
     {
-        public LevelPack(IReadOnlyList<LevelDefinition> levels, int ignoredBarriers)
+        public LevelPack(IReadOnlyList<LevelDefinition> levels, int lockedContainers)
         {
             Levels = levels;
-            IgnoredBarriers = ignoredBarriers;
+            LockedContainers = lockedContainers;
         }
 
         public IReadOnlyList<LevelDefinition> Levels { get; }
 
-        /// <summary>How many <c>BarrierFeatureData</c> the pack carries that this game has no rule for yet (played as plain tubes).</summary>
-        public int IgnoredBarriers { get; }
+        /// <summary>How many Locked Containers (<c>BarrierFeatureData</c>) the pack carries.</summary>
+        public int LockedContainers { get; }
     }
 }

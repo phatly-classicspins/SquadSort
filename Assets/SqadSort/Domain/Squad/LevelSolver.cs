@@ -110,6 +110,7 @@ namespace Game.Domain
             foreach (Tube t in board.Tubes)
             {
                 sb.Append(t.Cleared ? 'x' : t.Locked ? 'L' : '|');
+                if (t.Frozen) sb.Append('*').Append(t.Ice);
                 foreach (Buddy b in t.Slots)
                 {
                     if (b.Hidden) sb.Append('?');

@@ -5115,8 +5115,8 @@
           "keyPetIndex": -1,
           "features": [
             {
-              "type": "CurtainFeatureData",
-              "UnlockColorIndex": 1
+              "type": "BarrierFeatureData",
+              "count": 1
             }
           ]
         },
@@ -14547,7 +14547,8 @@
           "keyPetIndex": -1,
           "features": [
             {
-              "type": "BarrierFeatureData"
+              "type": "BarrierFeatureData",
+              "count": 1
             }
           ]
         },
@@ -14643,7 +14644,8 @@
           "keyPetIndex": -1,
           "features": [
             {
-              "type": "BarrierFeatureData"
+              "type": "BarrierFeatureData",
+              "count": 1
             }
           ]
         },
@@ -15033,7 +15035,8 @@
           "keyPetIndex": -1,
           "features": [
             {
-              "type": "BarrierFeatureData"
+              "type": "BarrierFeatureData",
+              "count": 1
             }
           ]
         }
@@ -15279,7 +15282,8 @@
           "keyPetIndex": -1,
           "features": [
             {
-              "type": "BarrierFeatureData"
+              "type": "BarrierFeatureData",
+              "count": 1
             }
           ]
         },
@@ -15305,7 +15309,8 @@
           "keyPetIndex": -1,
           "features": [
             {
-              "type": "BarrierFeatureData"
+              "type": "BarrierFeatureData",
+              "count": 1
             }
           ]
         }
@@ -15407,7 +15412,8 @@
           "keyPetIndex": -1,
           "features": [
             {
-              "type": "BarrierFeatureData"
+              "type": "BarrierFeatureData",
+              "count": 1
             }
           ]
         },
@@ -15425,7 +15431,8 @@
           "keyPetIndex": -1,
           "features": [
             {
-              "type": "BarrierFeatureData"
+              "type": "BarrierFeatureData",
+              "count": 1
             }
           ]
         },
@@ -15545,7 +15552,8 @@
           "keyPetIndex": -1,
           "features": [
             {
-              "type": "BarrierFeatureData"
+              "type": "BarrierFeatureData",
+              "count": 1
             }
           ]
         },
@@ -15569,7 +15577,8 @@
           "keyPetIndex": -1,
           "features": [
             {
-              "type": "BarrierFeatureData"
+              "type": "BarrierFeatureData",
+              "count": 1
             }
           ]
         },
@@ -15934,7 +15943,8 @@
           "keyPetIndex": -1,
           "features": [
             {
-              "type": "BarrierFeatureData"
+              "type": "BarrierFeatureData",
+              "count": 1
             }
           ]
         },
@@ -16054,7 +16064,8 @@
           "keyPetIndex": -1,
           "features": [
             {
-              "type": "BarrierFeatureData"
+              "type": "BarrierFeatureData",
+              "count": 1
             }
           ]
         },
@@ -16596,7 +16607,8 @@
           "keyPetIndex": -1,
           "features": [
             {
-              "type": "BarrierFeatureData"
+              "type": "BarrierFeatureData",
+              "count": 1
             }
           ]
         }
@@ -16710,7 +16722,8 @@
           "keyPetIndex": -1,
           "features": [
             {
-              "type": "BarrierFeatureData"
+              "type": "BarrierFeatureData",
+              "count": 1
             }
           ]
         },
@@ -16736,7 +16749,8 @@
           "keyPetIndex": -1,
           "features": [
             {
-              "type": "BarrierFeatureData"
+              "type": "BarrierFeatureData",
+              "count": 1
             }
           ]
         },
@@ -17265,11 +17279,7 @@
           "keyColors": [],
           "keyColorIndex": -1,
           "keyPetIndex": -1,
-          "features": [
-            {
-              "type": "BarrierFeatureData"
-            }
-          ]
+          "features": []
         },
         {
           "side": 0,
@@ -17635,7 +17645,8 @@
           "keyPetIndex": -1,
           "features": [
             {
-              "type": "BarrierFeatureData"
+              "type": "BarrierFeatureData",
+              "count": 2
             }
           ]
         },
@@ -18228,7 +18239,8 @@
           "keyPetIndex": -1,
           "features": [
             {
-              "type": "BarrierFeatureData"
+              "type": "BarrierFeatureData",
+              "count": 2
             }
           ]
         }
@@ -18420,7 +18432,8 @@
           "keyPetIndex": -1,
           "features": [
             {
-              "type": "BarrierFeatureData"
+              "type": "BarrierFeatureData",
+              "count": 2
             }
           ]
         },
@@ -18604,7 +18617,8 @@
           "keyPetIndex": -1,
           "features": [
             {
-              "type": "BarrierFeatureData"
+              "type": "BarrierFeatureData",
+              "count": 2
             }
           ]
         },
@@ -18681,7 +18695,8 @@
           "keyPetIndex": -1,
           "features": [
             {
-              "type": "BarrierFeatureData"
+              "type": "BarrierFeatureData",
+              "count": 2
             }
           ]
         },
@@ -19438,7 +19453,8 @@
           "keyPetIndex": -1,
           "features": [
             {
-              "type": "BarrierFeatureData"
+              "type": "BarrierFeatureData",
+              "count": 2
             }
           ]
         },
@@ -19560,7 +19576,8 @@
           "keyPetIndex": -1,
           "features": [
             {
-              "type": "BarrierFeatureData"
+              "type": "BarrierFeatureData",
+              "count": 2
             }
           ]
         },
@@ -19586,7 +19603,8 @@
           "keyPetIndex": -1,
           "features": [
             {
-              "type": "BarrierFeatureData"
+              "type": "BarrierFeatureData",
+              "count": 2
             }
           ]
         },
@@ -19660,7 +19678,8 @@
           "keyPetIndex": -1,
           "features": [
             {
-              "type": "BarrierFeatureData"
+              "type": "BarrierFeatureData",
+              "count": 2
             }
           ]
         },
@@ -20825,7 +20844,8 @@
           "keyPetIndex": -1,
           "features": [
             {
-              "type": "BarrierFeatureData"
+              "type": "BarrierFeatureData",
+              "count": 2
             }
           ]
         },
@@ -20849,7 +20869,8 @@
           "keyPetIndex": -1,
           "features": [
             {
-              "type": "BarrierFeatureData"
+              "type": "BarrierFeatureData",
+              "count": 2
             }
           ]
         },
@@ -20875,7 +20896,8 @@
           "keyPetIndex": -1,
           "features": [
             {
-              "type": "BarrierFeatureData"
+              "type": "BarrierFeatureData",
+              "count": 2
             }
           ]
         },
@@ -22445,7 +22467,8 @@
           "keyPetIndex": -1,
           "features": [
             {
-              "type": "BarrierFeatureData"
+              "type": "BarrierFeatureData",
+              "count": 3
             }
           ]
         },
@@ -22493,7 +22516,8 @@
           "keyPetIndex": -1,
           "features": [
             {
-              "type": "BarrierFeatureData"
+              "type": "BarrierFeatureData",
+              "count": 3
             }
           ]
         }
@@ -23714,7 +23738,8 @@
           "keyPetIndex": -1,
           "features": [
             {
-              "type": "BarrierFeatureData"
+              "type": "BarrierFeatureData",
+              "count": 3
             }
           ]
         },
@@ -23738,7 +23763,8 @@
           "keyPetIndex": -1,
           "features": [
             {
-              "type": "BarrierFeatureData"
+              "type": "BarrierFeatureData",
+              "count": 3
             }
           ]
         }
@@ -24362,7 +24388,8 @@
           "keyPetIndex": -1,
           "features": [
             {
-              "type": "BarrierFeatureData"
+              "type": "BarrierFeatureData",
+              "count": 3
             }
           ]
         },
@@ -24482,7 +24509,8 @@
           "keyPetIndex": -1,
           "features": [
             {
-              "type": "BarrierFeatureData"
+              "type": "BarrierFeatureData",
+              "count": 3
             }
           ]
         },
@@ -25877,7 +25905,8 @@
           "keyPetIndex": -1,
           "features": [
             {
-              "type": "BarrierFeatureData"
+              "type": "BarrierFeatureData",
+              "count": 3
             }
           ]
         },
@@ -25903,7 +25932,8 @@
           "keyPetIndex": -1,
           "features": [
             {
-              "type": "BarrierFeatureData"
+              "type": "BarrierFeatureData",
+              "count": 3
             }
           ]
         },
@@ -25975,7 +26005,8 @@
           "keyPetIndex": -1,
           "features": [
             {
-              "type": "BarrierFeatureData"
+              "type": "BarrierFeatureData",
+              "count": 3
             }
           ]
         },

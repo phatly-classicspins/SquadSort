@@ -33,7 +33,7 @@ namespace Game.Domain
             _tubes = new List<Tube>(level.Tubes.Count + 1);
             foreach (TubeSpec spec in level.Tubes)
             {
-                var tube = new Tube(_tubes.Count, spec.Mouth, spec.Direction, spec.Capacity, spec.HouseColor, isSpare: false);
+                var tube = new Tube(_tubes.Count, spec.Mouth, spec.Direction, spec.Capacity, spec.HouseColor, isSpare: false, spec.Ice);
                 foreach (BuddySpec b in spec.Contents) tube.Push(new Buddy(nextId++, b.Color, b.Hidden));
                 _tubes.Add(tube);
             }
@@ -600,6 +600,7 @@ namespace Game.Domain
             var cleared = new List<int>();
             var opened = new List<int>();
             var revealed = new List<int>();
+            var iced = new List<int>();
 
             // A completion can open a house whose contents complete at once — loop until stable.
             var check = new Queue<Tube>();
@@ -621,6 +622,15 @@ namespace Game.Domain
                     opened.Add(house.Index);
                     check.Enqueue(house);
                 }
+
+                // Locked Container (Squad Sort GDD §1.4): every squad that clears anywhere cracks the ice by one; at 0 it breaks.
+                foreach (Tube ice in _tubes)
+                {
+                    if (!ice.Frozen) continue;
+                    ice.Ice--;
+                    if (!iced.Contains(ice.Index)) iced.Add(ice.Index);
+                    if (!ice.Frozen) check.Enqueue(ice);
+                }
             }
 
             RevealTops(revealed);
@@ -628,7 +638,7 @@ namespace Game.Domain
             if (BuddiesRemaining() == 0) State = BoardState.Won;
             else if (_outOfSpaceOnFullPlaza && PlazaFree == 0 && !HasTubeMove()) State = BoardState.OutOfSpace;
 
-            return new MoveResult(moves, cleared, opened, revealed, State);
+            return new MoveResult(moves, cleared, opened, revealed, State, iced);
         }
 
         /// <summary>

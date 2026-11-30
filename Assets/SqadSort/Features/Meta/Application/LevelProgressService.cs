@@ -358,7 +358,7 @@ namespace Game.Application
             return now.FindAll(id => _tuning.UnlockLevel(id) == level).ToArray();
         }
 
-        private static string Name(ElementId id) => id == ElementId.Hidden ? "element_hidden" : "element_house";
+        private static string Name(ElementId id) => TrackingNames.Element(id);
 
         /// <summary>Use one: false — nothing taken — if there is none or saving failed.</summary>
         public bool TryUseBooster(Booster id)

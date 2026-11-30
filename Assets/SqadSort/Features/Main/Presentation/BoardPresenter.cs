@@ -124,6 +124,7 @@ namespace Game.Presentation
                 _view.AddTube(tube.Index, ToGrid(tube.Mouth), Step(tube.Direction), tube.Capacity);
                 if (tube.Locked) _view.SetTubeHouse(tube.Index, (int)tube.HouseColor.Value);
                 else ShowTubeBuddies(tube);
+                if (tube.Frozen) _view.SetTubeIce(tube.Index, tube.Ice);
             }
 
             foreach (PlazaCell cell in board.Plaza)
@@ -374,6 +375,9 @@ namespace Game.Presentation
                 ShowTubeBuddies(board.Tubes[tube]);
             }
 
+            // Locked Containers crack right after the squad that dropped their counter; at 0 the ice shatters.
+            foreach (int tube in result.IcedTubes) _view.SetTubeIce(tube, board.Tubes[tube].Ice, cleared);
+
             foreach (int id in result.RevealedBuddies)
             {
                 BuddyLocation? at = board.Locate(id);
@@ -393,13 +397,15 @@ namespace Game.Presentation
         }
 
         /// <summary>
-        /// Awake = tappable: the front group of every open tube, and everyone on the plaza (GDD §2.2).
+        /// Awake = tappable: the front group of every open tube, and everyone on the plaza (GDD §2.2). Buddies under ice sleep.
         /// </summary>
         private void RefreshAwake()
         {
             Board board = _session.Board;
             foreach (Tube tube in board.Tubes)
             {
+                if (tube.Frozen)
+                    foreach (Buddy b in tube.Slots) _view.SetBuddyAwake(b.Id, false);
                 if (!tube.IsActive) continue;
                 int run = tube.TopRunLength();
                 for (int slot = 0; slot < tube.Count; slot++)

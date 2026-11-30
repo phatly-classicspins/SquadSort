@@ -81,6 +81,13 @@ Mỗi ô chứa tối đa **1 nhân vật**. Nhân vật có **màu** (video: t�
     Popup "House Unlocked!": "Complete the matching color to open the house and free the characters inside."
 
 ### 2.3 Thao tác — chọn rồi thả (đổi 2026-11-19)
+> **2026-11-30 — Locked Container (ống đóng băng)** theo GDD Squad Sort §1.4: ống bị băng không chọn được, không cho thú vào,
+> thú bên trong vẫn thấy nhưng ngủ; mỗi đội tan ở bất kỳ đâu trừ 1, về 0 thì băng vỡ. Mở ở level 25 (chủ dự án chốt,
+> `element.locked.level`). Dữ liệu: 36 ống `BarrierFeatureData` của bộ level gốc thành ống băng, số đếm level 60–69 = 1,
+> 71–84 = 2, 85–100 = 3 (`count` trong JSON); level 70 bỏ băng vì đóng băng ống đó thì level không giải được; level 25 đổi
+> ngôi nhà xanh dương ở giữa hàng trên thành ống băng đếm 1 (không còn chỗ trống cạnh sàn để thêm ống). Solver giải được cả
+> 100 level. Shuffle, Remove và hồi sinh bỏ qua ống băng; Undo trả lại băng.
+>
 > **2026-11-27 — về lại một chạm** theo chủ dự án: bản Android của game gốc điều khiển một chạm và dữ liệu level lấy từ
 > bản đó, nên giữ kiểu Android. Chạm ống thì nhóm đầu ống tự tìm đích (ống nhận được → sàn), chạm thú trên sàn thì cả màu đó
 > tự vào ống (`Board.TapTube` / `TapPlaza`). Vẫn giữ luật ống → ống cần ít nhất 1 ô trống trên sàn. Solver chơi lại nước một

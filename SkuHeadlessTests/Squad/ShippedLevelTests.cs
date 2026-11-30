@@ -29,6 +29,13 @@ namespace SqadSort.SkuHeadlessTests.Squad
         [Test]
         public void ThereAreLevels() => Assert.That(Pack.Levels.Count, Is.GreaterThanOrEqualTo(8));
 
+        [Test]
+        public void The_first_locked_container_comes_at_its_unlock_level()
+        {
+            int first = LevelNumbers().First(n => Load(n).Tubes.Any(t => t.Ice > 0));
+            Assert.That(first, Is.EqualTo(new Game.Application.EconomyTuning().LockedLevel), "its popup and tutorial point at the ice");
+        }
+
         [TestCaseSource(nameof(LevelNumbers))]
         public void LevelLaysOutWithoutOverlaps(int number)
         {

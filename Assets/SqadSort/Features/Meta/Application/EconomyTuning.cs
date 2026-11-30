@@ -47,7 +47,8 @@ namespace Game.Application
         public int UndoAdAmount = 1, ShuffleAdAmount = 1, RemoveAdAmount = 1;   // "▶ Free" in the buy dialog
         public int BoosterUnlockGift = 3;
         // D elements (GDD v2.0 §4.1): the level that introduces each — also the milestones of the Win progress bar (§4.2)
-        public int HiddenLevel = 8, HouseLevel = 20;   // the level pack shows hidden buddies from 8 (Squad Sort GDD §1.4 says 10)
+        public int HiddenLevel = 8, HouseLevel = 20;
+        public int LockedLevel = 25;   // Locked Container (Squad Sort GDD §1.4 says TBD; the owner set 25)   // the level pack shows hidden buddies from 8 (Squad Sort GDD §1.4 says 10)
         // E lives (GDD v2.0 §4.3, §7 lives.max / lives.refill_minutes)
         public int LivesMax = 5;
         public int LivesRefillMinutes = 20;
@@ -204,7 +205,7 @@ namespace Game.Application
         public int Price(Booster id) => id == Booster.Undo ? UndoPrice : id == Booster.Shuffle ? ShufflePrice : RemovePrice;
         public int BuyAmount(Booster id) => id == Booster.Undo ? UndoBuyAmount : id == Booster.Shuffle ? ShuffleBuyAmount : RemoveBuyAmount;
         public int AdAmount(Booster id) => id == Booster.Undo ? UndoAdAmount : id == Booster.Shuffle ? ShuffleAdAmount : RemoveAdAmount;
-        public int UnlockLevel(ElementId id) => id == ElementId.Hidden ? HiddenLevel : HouseLevel;
+        public int UnlockLevel(ElementId id) => id == ElementId.Hidden ? HiddenLevel : id == ElementId.House ? HouseLevel : LockedLevel;
 
         /// <summary>
         /// GDD v2.0 §4.2: the Win progress bar after winning <paramref name="wonLevel"/> — next = the smallest element

@@ -14,6 +14,7 @@ namespace Game.Domain
     ///   ##R#
     /// tube  1 -1 up 4 : R R ?G Y   // x y direction capacity : contents closed end → mouth, '?' = hidden
     /// house B 0  2 down 4 : P P G  // a tube locked in a house of colour B
+    /// tube  2 -1 up 4 ice 2 : G G  // a Locked Container: frozen until 2 squads clear
     /// spare 3 -1 up                // where Add Container puts its tube (optional)
     /// </code>
     /// Coordinates share one grid; Y grows downward; plaza row 0 is the first line under <c>plaza:</c>.
@@ -112,6 +113,14 @@ namespace Game.Domain
             string[] head = Tokens(line.Substring(0, colon));
             bool house = head[0].Equals("house", StringComparison.OrdinalIgnoreCase);
             int o = house ? 2 : 1;
+            int ice = 0;
+            if (head.Length == o + 6 && head[o + 4].Equals("ice", StringComparison.OrdinalIgnoreCase))
+            {
+                ice = ParseInt(head[o + 5], lineNo);
+                if (ice < 1) throw Error(lineNo, "ice needs a count of at least 1");
+                Array.Resize(ref head, o + 4);
+            }
+
             if (head.Length != o + 4) throw Error(lineNo, house ? "house needs: house C x y direction capacity : contents" : "tube needs: tube x y direction capacity : contents");
 
             SquadColor? houseColor = null;
@@ -138,7 +147,7 @@ namespace Game.Domain
             }
 
             if (contents.Count > capacity) throw Error(lineNo, $"{contents.Count} buddies do not fit capacity {capacity}");
-            return new TubeSpec(mouth, dir, capacity, contents, houseColor);
+            return new TubeSpec(mouth, dir, capacity, contents, houseColor, ice);
         }
 
         /// <summary>Every colour must appear in multiples of 4 — otherwise the level cannot be won.</summary>

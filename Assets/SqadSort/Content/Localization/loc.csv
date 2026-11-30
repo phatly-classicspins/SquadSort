@@ -94,6 +94,9 @@ element.hidden_mark,?,?
 element.hidden_stack.tutorial,Clear the buddies in front to reveal the hidden buddy.,Clear the buddies in front to reveal the hidden buddy.
 element.hidden_pole.tutorial,Complete a squad in the house color to open it.,Complete a squad in the house color to open it.
 element.locked.tutorial,Complete a squad in the house color to open it.,Complete a squad in the house color to open it.
+element.ice.name,Locked Container,Locked Container
+element.ice.tip,Complete squads to break the ice.,Complete squads to break the ice.
+element.ice.tutorial,Complete squads to break the ice.,Complete squads to break the ice.
 win.progress,{0}/{1},{0}/{1}
 lives.full,Full,Full
 lives.count,{0},{0}
