@@ -185,6 +185,7 @@ namespace Game.Gen
         public static readonly LocKey WinBonus                   = new("win.bonus");
         public static readonly LocKey WinClaim                   = new("win.claim");
         public static readonly LocKey WinHome                    = new("win.home");
+        public static readonly LocKey WinNewBooster              = new("win.new_booster");
         public static readonly LocKey WinNewFeature              = new("win.new_feature");
         public static readonly LocKey WinNext                    = new("win.next");
         public static readonly LocKey WinPlayAgain               = new("win.play_again");
