@@ -12,9 +12,9 @@ namespace Game.Application
     // The three boosters are Game.Application.Booster (LevelSession.cs): Undo, Shuffle, Remove — the bar order on screen.
     // Remove was Add Container: its count and unlock keep the old save names (BoosterAddContainer, "booster_add_container").
 
-    /// <summary>The elements of the SqadSort GDD §2.2b (11: Hidden, 12: House) and Squad Sort GDD §1.4 (Locked Container), in
-    /// unlock order.</summary>
-    public enum ElementId { Hidden = 0, House = 1, Locked = 2 }
+    /// <summary>The elements of the SqadSort GDD §2.2b (11: Hidden, 12: House) and Squad Sort GDD §1.4 (Locked Container,
+    /// Restricted Container), in unlock order.</summary>
+    public enum ElementId { Hidden = 0, House = 1, Locked = 2, Restricted = 3 }
 
     /// <summary>Level progress, FTUE and ad pacing (GDD §5, v1.2). Saved through the framework's
     /// <c>IUserData</c> envelope (loaded by <c>JsonConvert.PopulateObject</c> into this instance).</summary>

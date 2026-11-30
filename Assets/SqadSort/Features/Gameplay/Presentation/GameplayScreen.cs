@@ -140,6 +140,7 @@ namespace Game.Presentation
             _presenter.LevelEnded += OnLevelEnded;
             _presenter.Changed += Draw;
             _presenter.Replayed += OnReplayed;
+            _presenter.EntryBlocked += OnEntryBlocked;
             _presenter.ShufflePickEnded += OnShuffleDone;
             _presenter.RemovePickEnded += OnRemoveDone;
 
@@ -188,6 +189,7 @@ namespace Game.Presentation
                 _presenter.LevelEnded -= OnLevelEnded;
                 _presenter.Changed -= Draw;
                 _presenter.Replayed -= OnReplayed;
+                _presenter.EntryBlocked -= OnEntryBlocked;
                 _presenter.ShufflePickEnded -= OnShuffleDone;
                 _presenter.RemovePickEnded -= OnRemoveDone;
                 _presenter.Dispose();
@@ -366,10 +368,12 @@ namespace Game.Presentation
             id == Booster.Undo ? LocKeys.BoosterHandTip : id == Booster.Shuffle ? LocKeys.BoosterShuffleTip : LocKeys.BoosterRemoveTip;
 
         private static LocKey ElementName(ElementId id) =>
-            id == ElementId.Hidden ? LocKeys.ElementHiddenStackName : id == ElementId.House ? LocKeys.ElementHiddenPoleName : LocKeys.ElementIceName;
+            id == ElementId.Hidden ? LocKeys.ElementHiddenStackName : id == ElementId.House ? LocKeys.ElementHiddenPoleName
+            : id == ElementId.Locked ? LocKeys.ElementIceName : LocKeys.ElementRestrictedName;
 
         private static LocKey ElementTip(ElementId id) =>
-            id == ElementId.Hidden ? LocKeys.ElementHiddenStackTip : id == ElementId.House ? LocKeys.ElementHiddenPoleTip : LocKeys.ElementIceTip;
+            id == ElementId.Hidden ? LocKeys.ElementHiddenStackTip : id == ElementId.House ? LocKeys.ElementHiddenPoleTip
+            : id == ElementId.Locked ? LocKeys.ElementIceTip : LocKeys.ElementRestrictedTip;
 
         private void ShowLives()
         {
@@ -1053,6 +1057,8 @@ namespace Game.Presentation
             }
         }
 
+        private void OnEntryBlocked(int tube) => _feedback.EntryBlocked();
+
         private void FeedbackLater(float seconds, Action play)
         {
             if (seconds <= 0f) { play(); return; }
@@ -1235,7 +1241,7 @@ namespace Game.Presentation
         // ------------------------------------------------------------------ new element guide (CardSlot)
 
         // Hidden: light the tube whose front group hides a "?" behind it. House: light the tube that can complete the house's
-        // colour (the hand on it) and the house itself. Locked Container: light the frozen tube. Not a gate: the board takes taps as usual and the first move hides it.
+        // colour (the hand on it) and the house itself. Locked Container: light the frozen tube. Restricted Container: light it. Not a gate: the board takes taps as usual and the first move hides it.
         private void ShowElementTutorial(ElementId id)
         {
             HideElementTutorial();
@@ -1253,6 +1259,11 @@ namespace Game.Presentation
             {
                 for (int i = 0; i < tubes.Count && lit.width <= 0f; i++)
                     if (tubes[i].Frozen) lit = TubePopupRect(i);
+            }
+            else if (id == ElementId.Restricted)
+            {
+                for (int i = 0; i < tubes.Count && lit.width <= 0f; i++)
+                    if (tubes[i].Blocked.HasValue && !tubes[i].Cleared) lit = TubePopupRect(i);
             }
             else
             {
@@ -1272,7 +1283,8 @@ namespace Game.Presentation
             _layers.Stamp(_elementTutorial.gameObject, RenderLayers.Popup);
             _elementTutorial.Init(null);
             var hint = _loc.Get(id == ElementId.Hidden ? LocKeys.ElementHiddenStackTutorial
-                : id == ElementId.House ? LocKeys.ElementLockedTutorial : LocKeys.ElementIceTutorial);
+                : id == ElementId.House ? LocKeys.ElementLockedTutorial
+                : id == ElementId.Locked ? LocKeys.ElementIceTutorial : LocKeys.ElementRestrictedTutorial);
             if (element.width > 0f) _elementTutorial.SetPairedTargets(lit, element, hint);
             else _elementTutorial.SetTarget(lit, hint);
             _elementTutorialMoves = _session.MovesMade;

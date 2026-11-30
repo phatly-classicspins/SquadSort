@@ -52,7 +52,7 @@ namespace Game.Application
         {
             foreach (var name in new[] { "booster_undo", "booster_shuffle", "booster_add_container" })
                 if (!p.BoostersUnlocked.Contains(name)) p.BoostersUnlocked.Add(name);
-            foreach (var name in new[] { "element_hidden", "element_house", "element_locked" })
+            foreach (var name in new[] { "element_hidden", "element_house", "element_locked", "element_restricted" })
                 if (!p.ElementsUnlocked.Contains(name)) p.ElementsUnlocked.Add(name);
         });
 

@@ -36,6 +36,13 @@ namespace SqadSort.SkuHeadlessTests.Squad
             Assert.That(first, Is.EqualTo(new Game.Application.EconomyTuning().LockedLevel), "its popup and tutorial point at the ice");
         }
 
+        [Test]
+        public void The_first_restricted_container_comes_at_its_unlock_level()
+        {
+            int first = LevelNumbers().First(n => Load(n).Tubes.Any(t => t.Blocked.HasValue));
+            Assert.That(first, Is.EqualTo(new Game.Application.EconomyTuning().RestrictedLevel), "its popup and tutorial point at the sign");
+        }
+
         [TestCaseSource(nameof(LevelNumbers))]
         public void LevelLaysOutWithoutOverlaps(int number)
         {

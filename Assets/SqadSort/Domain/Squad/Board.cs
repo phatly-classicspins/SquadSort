@@ -33,7 +33,7 @@ namespace Game.Domain
             _tubes = new List<Tube>(level.Tubes.Count + 1);
             foreach (TubeSpec spec in level.Tubes)
             {
-                var tube = new Tube(_tubes.Count, spec.Mouth, spec.Direction, spec.Capacity, spec.HouseColor, isSpare: false, spec.Ice);
+                var tube = new Tube(_tubes.Count, spec.Mouth, spec.Direction, spec.Capacity, spec.HouseColor, isSpare: false, spec.Ice, spec.Blocked);
                 foreach (BuddySpec b in spec.Contents) tube.Push(new Buddy(nextId++, b.Color, b.Hidden));
                 _tubes.Add(tube);
             }
@@ -74,13 +74,14 @@ namespace Game.Domain
             var moves = new List<BuddyMove>();
             // Squad Sort GDD §1.2: container to container only while the Center Floor has a free tile to walk through
             Tube dest = PlazaFree > 0 ? FindTubeFor(color, source) : null;
+            int blocked = PlazaFree > 0 ? BlockedTubeFor(color, source, dest) : -1;
 
             if (dest != null)
             {
                 int n = Math.Min(run, dest.Free);
                 for (int i = 0; i < n; i++) MoveTubeToTube(source, dest, moves);
                 GatherFromPlaza(dest, color, moves);
-                return Finish(moves, dest);
+                return Finish(moves, dest, blocked);
             }
 
             int free = PlazaFree;
@@ -95,7 +96,7 @@ namespace Game.Domain
                 moves.Add(new BuddyMove(b.Id, BuddyLocation.InTube(source.Index, slot), BuddyLocation.OnPlaza(cell.Index)));
             }
 
-            return Finish(moves, null);
+            return Finish(moves, null, blocked);
         }
 
         // ------------------------------------------------------------------ select, then drop
@@ -120,7 +121,7 @@ namespace Game.Domain
             Tube source = _tubes[from];
             SquadColor color = source.Top.Color;
             if (to < 0 || to >= _tubes.Count || to == from || !Accepts(_tubes[to], color))
-                return new MoveResult(RejectReason.WrongDestination, State);
+                return new MoveResult(RejectReason.WrongDestination, State, RefusedBy(to, color));
             if (PlazaFree == 0) return new MoveResult(RejectReason.NoSpace, State);   // GDD §1.2: no free tile to walk through
 
             Tube dest = _tubes[to];
@@ -170,7 +171,7 @@ namespace Game.Domain
             PlazaCell start = _plaza[cellIndex];
             SquadColor color = start.Occupant.Color;
             if (to < 0 || to >= _tubes.Count || !Accepts(_tubes[to], color))
-                return new MoveResult(RejectReason.WrongDestination, State);
+                return new MoveResult(RejectReason.WrongDestination, State, RefusedBy(to, color));
 
             Tube dest = _tubes[to];
             Buddy first = start.Occupant;
@@ -181,9 +182,18 @@ namespace Game.Domain
             return Finish(moves, dest);
         }
 
-        /// <summary>An open tube with room that is empty or shows <paramref name="color"/> at its front.</summary>
+        /// <summary>An open tube with room that is empty or shows <paramref name="color"/> at its front, and does not refuse the colour.</summary>
         public bool Accepts(Tube tube, SquadColor color)
-            => tube != null && tube.IsActive && tube.Free > 0 && (tube.IsEmpty || (!tube.Top.Hidden && tube.Top.Color == color));
+            => tube != null && tube.IsActive && tube.Free > 0 && !tube.Refuses(color)
+               && (tube.IsEmpty || (!tube.Top.Hidden && tube.Top.Color == color));
+
+        // the index of tube `to` when only its restriction keeps `color` out, else -1
+        private int RefusedBy(int to, SquadColor color)
+        {
+            if (to < 0 || to >= _tubes.Count) return -1;
+            Tube t = _tubes[to];
+            return t.Refuses(color) && t.IsActive && t.Free > 0 && (t.IsEmpty || (!t.Top.Hidden && t.Top.Color == color)) ? to : -1;
+        }
 
         /// <summary>Tap a buddy on the plaza: every plaza buddy of its colour goes to the best tube (GDD §2.2b-4).</summary>
         public MoveResult TapPlaza(int cellIndex)
@@ -194,11 +204,12 @@ namespace Game.Domain
 
             SquadColor color = _plaza[cellIndex].Occupant.Color;
             Tube dest = FindTubeFor(color, null);
-            if (dest == null) return new MoveResult(RejectReason.NoDestination, State);
+            int blocked = BlockedTubeFor(color, null, dest);
+            if (dest == null) return new MoveResult(RejectReason.NoDestination, State, blocked);
 
             var moves = new List<BuddyMove>();
             GatherFromPlaza(dest, color, moves);
-            return Finish(moves, dest);
+            return Finish(moves, dest, blocked);
         }
 
         /// <summary>Shuffle booster: reorder one active tube at random (GDD §3).</summary>
@@ -258,7 +269,7 @@ namespace Game.Domain
                 int best = 0;
                 foreach (Tube t in _tubes)
                 {
-                    if (!t.IsActive) continue;
+                    if (!t.IsActive || t.Refuses(color)) continue;
                     int n = 0;
                     foreach (Buddy b in t.Slots) if (!b.Hidden && b.Color == color) n++;
                     if (n > best) { best = n; target = t; }
@@ -524,7 +535,7 @@ namespace Game.Domain
             int bestRun = -1;
             foreach (Tube t in _tubes)
             {
-                if (t == exclude || !t.IsActive || t.Free == 0 || t.IsEmpty) continue;
+                if (t == exclude || !t.IsActive || t.Free == 0 || t.IsEmpty || t.Refuses(color)) continue;
                 if (t.Top.Hidden || t.Top.Color != color) continue;
                 int run = t.TopRunLength();
                 if (run > bestRun)
@@ -536,9 +547,27 @@ namespace Game.Domain
 
             if (best != null) return best;
             foreach (Tube t in _tubes)
-                if (t != exclude && t.IsActive && t.IsEmpty)
+                if (t != exclude && t.IsActive && t.IsEmpty && !t.Refuses(color))
                     return t;
             return null;
+        }
+
+        /// <summary>
+        /// The Restricted Container a group of <paramref name="color"/> would have walked into but for its sign — one that would
+        /// beat <paramref name="chosen"/> by <see cref="FindTubeFor"/>'s own order (a matching front first, then empty) — or -1.
+        /// The View flashes that sign so the player sees why the group went elsewhere.
+        /// </summary>
+        private int BlockedTubeFor(SquadColor color, Tube exclude, Tube chosen)
+        {
+            bool chosenMatches = chosen != null && !chosen.IsEmpty;
+            int chosenRun = chosenMatches ? chosen.TopRunLength() : -1;
+            foreach (Tube t in _tubes)
+            {
+                if (t == exclude || !t.Refuses(color) || !t.IsActive || t.Free == 0) continue;
+                if (!t.IsEmpty && !t.Top.Hidden && t.Top.Color == color && t.TopRunLength() > chosenRun) return t.Index;
+                if (t.IsEmpty && !chosenMatches && chosen == null) return t.Index;
+            }
+            return -1;
         }
 
         // ------------------------------------------------------------------ internals
@@ -595,7 +624,7 @@ namespace Game.Domain
             return nearest;
         }
 
-        private MoveResult Finish(List<BuddyMove> moves, Tube touched)
+        private MoveResult Finish(List<BuddyMove> moves, Tube touched, int blocked = -1)
         {
             var cleared = new List<int>();
             var opened = new List<int>();
@@ -638,7 +667,7 @@ namespace Game.Domain
             if (BuddiesRemaining() == 0) State = BoardState.Won;
             else if (_outOfSpaceOnFullPlaza && PlazaFree == 0 && !HasTubeMove()) State = BoardState.OutOfSpace;
 
-            return new MoveResult(moves, cleared, opened, revealed, State, iced);
+            return new MoveResult(moves, cleared, opened, revealed, State, iced, blocked);
         }
 
         /// <summary>

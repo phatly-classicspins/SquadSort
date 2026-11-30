@@ -81,6 +81,12 @@ Mỗi ô chứa tối đa **1 nhân vật**. Nhân vật có **màu** (video: t�
     Popup "House Unlocked!": "Complete the matching color to open the house and free the characters inside."
 
 ### 2.3 Thao tác — chọn rồi thả (đổi 2026-11-19)
+> **2026-11-30 — Restricted Container (ống cấm màu)** theo GDD Squad Sort §1.4: ống có biển cấm một màu ở miệng; màu đó không
+> bao giờ vào được (đi ra sàn hoặc ống khác, biển nháy và kêu Entry Blocked), các màu khác theo luật thường, nhóm đầu ống vẫn đi ra
+> được. Remove không chọn ống đó cho màu bị cấm. Mở ở level 30 (chủ dự án chốt, `element.restricted.level`). Bộ level gốc không có
+> dữ liệu này: chỉ level 30 có một ống cấm (ống [xám, xám, tím] hàng trên, cấm đỏ; `RestrictedFeatureData` trong JSON). Solver vẫn
+> giải được.
+>
 > **2026-11-30 — Locked Container (ống đóng băng)** theo GDD Squad Sort §1.4: ống bị băng không chọn được, không cho thú vào,
 > thú bên trong vẫn thấy nhưng ngủ; mỗi đội tan ở bất kỳ đâu trừ 1, về 0 thì băng vỡ. Mở ở level 25 (chủ dự án chốt,
 > `element.locked.level`). Dữ liệu: 36 ống `BarrierFeatureData` của bộ level gốc thành ống băng, số đếm level 60–69 = 1,

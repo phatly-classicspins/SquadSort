@@ -55,10 +55,11 @@ namespace Game.Domain
         private static readonly IReadOnlyList<BuddyMove> NoMoves = new BuddyMove[0];
         private static readonly IReadOnlyList<int> NoInts = new int[0];
 
-        internal MoveResult(RejectReason reject, BoardState state)
+        internal MoveResult(RejectReason reject, BoardState state, int blockedTube = -1)
         {
             Reject = reject;
             State = state;
+            BlockedTube = blockedTube;
             Moves = NoMoves;
             ClearedTubes = NoInts;
             OpenedHouses = NoInts;
@@ -67,7 +68,7 @@ namespace Game.Domain
         }
 
         internal MoveResult(List<BuddyMove> moves, List<int> cleared, List<int> opened, List<int> revealed, BoardState state,
-            List<int> iced = null)
+            List<int> iced = null, int blockedTube = -1)
         {
             Reject = RejectReason.None;
             Moves = moves;
@@ -75,6 +76,7 @@ namespace Game.Domain
             OpenedHouses = opened;
             RevealedBuddies = revealed;
             IcedTubes = (IReadOnlyList<int>)iced ?? NoInts;
+            BlockedTube = blockedTube;
             State = state;
         }
 
@@ -93,6 +95,9 @@ namespace Game.Domain
 
         /// <summary>Locked Containers whose ice counter dropped; one whose <see cref="Tube.Ice"/> is now 0 broke free.</summary>
         public IReadOnlyList<int> IcedTubes { get; }
+
+        /// <summary>A Restricted Container whose sign kept the group out (it went elsewhere, or nowhere), or -1.</summary>
+        public int BlockedTube { get; }
 
         public BoardState State { get; }
     }

@@ -62,6 +62,8 @@ namespace Game.Presentation
         public void IceCracked() => Play(AudioKeys.SfxIceCrack, HapticType.Light);
         /// <summary>Ice Break: a Locked Container's counter reached 0 and the ice broke.</summary>
         public void IceBroke() => Play(AudioKeys.SfxIceBreak, HapticType.Medium);
+        /// <summary>Entry Blocked: a group was kept out of a Restricted Container of its colour.</summary>
+        public void EntryBlocked() => Play(AudioKeys.SfxEntryBlocked, HapticType.Light);
         /// <summary>Undo: the last move was rewound.</summary>
         public void Undone() => Play(AudioKeys.SfxUndo, HapticType.Light);
         /// <summary>Shuffle: a container's buddies were mixed.</summary>

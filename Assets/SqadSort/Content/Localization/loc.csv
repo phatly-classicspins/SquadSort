@@ -97,6 +97,9 @@ element.locked.tutorial,Complete a squad in the house color to open it.,Complete
 element.ice.name,Locked Container,Locked Container
 element.ice.tip,Complete squads to break the ice.,Complete squads to break the ice.
 element.ice.tutorial,Complete squads to break the ice.,Complete squads to break the ice.
+element.restricted.name,Restricted Container,Restricted Container
+element.restricted.tip,Buddies of this color cannot enter here.,Buddies of this color cannot enter here.
+element.restricted.tutorial,Buddies of this color cannot enter here.,Buddies of this color cannot enter here.
 win.progress,{0}/{1},{0}/{1}
 lives.full,Full,Full
 lives.count,{0},{0}

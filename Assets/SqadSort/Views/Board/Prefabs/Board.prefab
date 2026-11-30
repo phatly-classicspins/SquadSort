@@ -425,6 +425,10 @@ MonoBehaviour:
   _iceFont: {fileID: 11400000, guid: fd7378c29902d614e85eca0a1262ec2a, type: 2}
   _iceCountSize: 64
   _iceShards: 10
+  _signSize: 78
+  _signRim: {r: 1, g: 1, b: 1, a: 1}
+  _signBar: {r: 1, g: 1, b: 1, a: 1}
+  _signFlash: 0.18
   _marginSide: 43
   _marginTop: 210
   _marginBottom: 210

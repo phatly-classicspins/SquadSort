@@ -6506,7 +6506,12 @@
           "keyColors": [],
           "keyColorIndex": -1,
           "keyPetIndex": -1,
-          "features": []
+          "features": [
+            {
+              "type": "RestrictedFeatureData",
+              "ColorIndex": 0
+            }
+          ]
         },
         {
           "side": 1,
