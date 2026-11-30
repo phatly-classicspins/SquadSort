@@ -494,6 +494,23 @@ namespace Game.Domain
 
         // ------------------------------------------------------------------ undo
 
+        /// <summary>
+        /// Show a buddy's colour for good (Squad Sort GDD §1.5: a hidden buddy that a move revealed stays revealed when Undo
+        /// rewinds that move). False when the buddy is not on the board or was not hidden.
+        /// </summary>
+        public bool Reveal(int buddyId)
+        {
+            foreach (Tube t in _tubes)
+                foreach (Buddy b in t.Slots)
+                    if (b.Id == buddyId)
+                    {
+                        if (!b.Hidden) return false;
+                        b.Hidden = false;
+                        return true;
+                    }
+            return false;
+        }
+
         public BoardSnapshot Snapshot() => new BoardSnapshot(_tubes.ConvertAll(t => t.CloneWithBuddies()), _plaza.ConvertAll(c => c.CloneWithBuddy()), State);
 
         public void Restore(BoardSnapshot snapshot)

@@ -51,6 +51,27 @@ spare 2 -1 up";
         }
 
         [Test]
+        public void UndoKeepsAHiddenBuddyTheMoveRevealedRevealed()
+        {
+            LevelSession s = Session(@"
+plaza:
+####
+tube 0 -1 up 4 : ?R G G
+tube 1 -1 up 4 : B Y");
+            Buddy hidden = s.Board.Tubes[0].Slots[0];
+            Assert.That(hidden.Hidden, Is.True);
+
+            MoveResult move = s.TapTube(0);
+            Assert.That(move.RevealedBuddies, Does.Contain(hidden.Id));
+            s.Undo();
+
+            Buddy back = s.Board.Tubes[0].Slots[0];
+            Assert.That(back.Id, Is.EqualTo(hidden.Id));
+            Assert.That(back.Hidden, Is.False, "Squad Sort GDD 1.5: it stays revealed after the rewind");
+            Assert.That(s.Board.Tubes[0].Count, Is.EqualTo(3), "everything else is back where it was");
+        }
+
+        [Test]
         public void UndoWithNothingToUndoCostsNothing()
         {
             LevelSession s = Session(TwoTubes);

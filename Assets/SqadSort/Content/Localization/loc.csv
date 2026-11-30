@@ -62,11 +62,9 @@ lose.revive_price,"{0:#,0}","{0:#,0}"
 booster.hand.name,Undo,Undo
 booster.shuffle.name,Shuffle,Shuffle
 booster.remove.name,Remove,Remove
-booster.hand.tip,Rewind your previous move.,Rewind your previous move.
-booster.shuffle.tip,Mix buddies between containers.,Mix buddies between containers.
-booster.remove.tip,"Gather one color into a tray
-and clear the squad.","Gather one color into a tray
-and clear the squad."
+booster.hand.tip,Reverse your last move.,Reverse your last move.
+booster.shuffle.tip,Shuffle a container.,Shuffle a container.
+booster.remove.tip,Remove a color squad.,Remove a color squad.
 booster.locked,Lv {0},Lv {0}
 booster.count,{0},{0}
 booster.price,"{0:#,0}","{0:#,0}"
