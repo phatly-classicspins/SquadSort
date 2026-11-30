@@ -58,6 +58,9 @@ namespace Game.Gen
         public static readonly LocKey ElementUnlockTitle         = new("element.unlock.title");
         public static readonly LocKey FtueL1Goal                 = new("ftue.l1.goal");
         public static readonly LocKey FtueL1Tap                  = new("ftue.l1.tap");
+        public static readonly LocKey FtueL2Floor                = new("ftue.l2.floor");
+        public static readonly LocKey FtueL2Group                = new("ftue.l2.group");
+        public static readonly LocKey FtueL2Out                  = new("ftue.l2.out");
         public static readonly LocKey GameplayBufferCount        = new("gameplay.buffer_count");
         public static readonly LocKey GameplayCount              = new("gameplay.count");
         public static readonly LocKey GameplayHoldingArea        = new("gameplay.holding_area");

@@ -66,6 +66,9 @@ namespace Game.Presentation
         /// which tube; the presenter only gates.</summary>
         public int GuidedTube { get; set; } = -1;
 
+        /// <summary>FTUE: while set, only a floor buddy of this colour takes a tap and no tube does. Null = free play.</summary>
+        public SquadColor? GuidedFloorColor { get; set; }
+
         /// <summary>A result was animated: what made it, then the seconds until the buddies settle and until a cleared squad's
         /// container is gone (both 0 when nothing moves or clears).</summary>
         public event Action<MoveResult, ReplayKind, float, float> Replayed;
@@ -255,7 +258,7 @@ namespace Game.Presentation
                 return;
             }
 
-            if (GuidedTube >= 0 && tube != GuidedTube) return; // FTUE: only the pointed tube
+            if (GuidedFloorColor.HasValue || (GuidedTube >= 0 && tube != GuidedTube)) return; // FTUE: only what it points at
             MoveResult result = _session.TapTube(tube);
             if (result.Accepted) Apply(result);
             else Refuse(result, FrontGroup(tube));
@@ -283,6 +286,7 @@ namespace Game.Presentation
             if (GuidedTube >= 0) return; // FTUE: only the pointed tube
             Buddy buddy = _session.Board.Plaza[cell].Occupant;
             if (buddy == null) return;   // an empty tile does nothing
+            if (GuidedFloorColor.HasValue && buddy.Color != GuidedFloorColor.Value) return;   // FTUE: only the pointed buddies
             MoveResult result = _session.TapPlaza(cell);
             if (result.Accepted) Apply(result);
             else Refuse(result, FloorGroup(buddy.Color));
