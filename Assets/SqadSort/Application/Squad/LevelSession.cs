@@ -62,6 +62,7 @@ namespace Game.Application
             if (!CanUndo) return false;
             (BoardSnapshot before, MoveResult move) = _history.Pop();
             Board.Restore(before);
+            foreach (int id in move.RevealedBuddies) Board.Reveal(id);   // Squad Sort GDD §1.5: a revealed buddy stays revealed
             LastUndone = move;
             _charges[Booster.Undo]--;
             MovesMade = Math.Max(0, MovesMade - 1);
