@@ -84,14 +84,14 @@ element.unlock.ok,OK,OK
 element.hidden_stack.name,Hidden Buddy,Hidden Buddy
 element.hidden_pole.name,House,House
 element.locked.name,Locked Stack,Locked Stack
-element.hidden_stack.tip,A hidden buddy reveals its color when it reaches the front.,A hidden buddy reveals its color when it reaches the front.
-element.hidden_pole.tip,Complete a squad in the house color to release the buddies inside.,Complete a squad in the house color to release the buddies inside.
+element.hidden_stack.tip,Move the buddies in front to reveal its color.,Move the buddies in front to reveal its color.
+element.hidden_pole.tip,Complete the matching color to open the house.,Complete the matching color to open the house.
 element.locked.tip,Send chips up to unlock the stack.,Send chips up to unlock the stack.
 element.lock_count,{0},{0}
 element.hidden_mark,?,?
-element.hidden_stack.tutorial,Clear the buddies in front to reveal the hidden buddy.,Clear the buddies in front to reveal the hidden buddy.
-element.hidden_pole.tutorial,Complete a squad in the house color to open it.,Complete a squad in the house color to open it.
-element.locked.tutorial,Complete a squad in the house color to open it.,Complete a squad in the house color to open it.
+element.hidden_stack.tutorial,Move the buddies in front to reveal its color.,Move the buddies in front to reveal its color.
+element.hidden_pole.tutorial,Complete the matching color to open the house.,Complete the matching color to open the house.
+element.locked.tutorial,Complete the matching color to open the house.,Complete the matching color to open the house.
 element.ice.name,Locked Container,Locked Container
 element.ice.tip,Complete squads to break the ice.,Complete squads to break the ice.
 element.ice.tutorial,Complete squads to break the ice.,Complete squads to break the ice.
