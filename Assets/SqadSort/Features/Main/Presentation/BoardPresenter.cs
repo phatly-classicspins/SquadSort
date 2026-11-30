@@ -386,7 +386,7 @@ namespace Game.Presentation
 
             foreach (int tube in result.OpenedHouses)
             {
-                _view.SetTubeOpen(tube);
+                _view.SetTubeOpen(tube, cleared);   // Squad Sort GDD 3.3: it opens from the clear beat of its squad
                 ShowTubeBuddies(board.Tubes[tube]);
             }
 

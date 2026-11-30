@@ -339,20 +339,39 @@ namespace Game.Views
             t.House = house.gameObject;
         }
 
-        /// <summary>Lift the house off: the tube is an ordinary open tube again.</summary>
-        public void SetTubeOpen(int tube)
+        /// <summary>Lift the house off after <paramref name="delay"/> seconds (the squad that opens it clearing): the tube is an
+        /// ordinary open tube again.</summary>
+        public void SetTubeOpen(int tube, float delay = 0f)
         {
             if (!_tubes.TryGetValue(tube, out TubeParts t) || t.House == null) return;
             GameObject house = t.House;
             t.House = null;
             Transform tr = house.transform;
+            // Squad Sort GDD 3.3: the roof disappears first, then the walls lift away. The authored model names its roof
+            // "Roof"; the placeholder house's is "Roof" too.
+            Transform roof = FindChild(tr, "Roof");
+            float roofTime = roof != null ? MotionTokens.TubeFade * 0.6f : 0f;
+            if (roof != null)
+            {
+                Vector3 roofScale = roof.localScale, roofAt = roof.localPosition;
+                LMotion.Create(0f, 1f, roofTime).WithDelay(delay).WithEase(Ease.InBack)
+                    .WithOnComplete(() => { if (roof != null) roof.gameObject.SetActive(false); })
+                    .Bind(k =>
+                    {
+                        if (roof == null) return;
+                        roof.localScale = roofScale * (1f - k);
+                        roof.localPosition = roofAt + Vector3.up * (k * 0.5f);   // a little rise, in the roof's own units
+                    });
+            }
             LMotion.Create(0f, 1f, MotionTokens.TubeFade)
+                .WithDelay(delay + roofTime)
                 .WithOnComplete(() =>
                 {
                     if (house != null) Destroy(house);
                 })
                 .Bind(k =>
                 {
+                    if (tr == null) return;
                     tr.localPosition = new Vector3(0f, k * _houseHeight, 0f);
                     tr.localScale = Vector3.one * (1f - k);
                 });
@@ -545,6 +564,13 @@ namespace Game.Views
                     sign.rotation = Quaternion.Euler(0f, 0f, Mathf.Sin(k * Mathf.PI * 4f) * 10f * pulse);
                     BoardPiece.SetColor(face, Color.Lerp(rest, hot, pulse));
                 });
+        }
+
+        private static Transform FindChild(Transform root, string name)
+        {
+            foreach (Transform t in root.GetComponentsInChildren<Transform>(true))
+                if (t.name == name) return t;
+            return null;
         }
 
         /// <summary>Shrink the tube away after <paramref name="delay"/> seconds.</summary>

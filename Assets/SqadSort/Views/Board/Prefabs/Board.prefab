@@ -415,8 +415,8 @@ MonoBehaviour:
   _modelCellSize: 1.15
   _characterScale: 105
   _iceMaterial: {fileID: 2100000, guid: 70d900ef21387a348b206a7e39fef37c, type: 2}
-  _iceColor: {r: 0.55, g: 0.83, b: 1, a: 0.72}
-  _iceFrostColor: {r: 0.92, g: 0.98, b: 1, a: 0.45}
+  _iceColor: {r: 0.3, g: 0.66, b: 1, a: 0.85}
+  _iceFrostColor: {r: 0.85, g: 0.95, b: 1, a: 0.25}
   _iceCrackColor: {r: 1, g: 1, b: 1, a: 0.9}
   _iceHeight: 120
   _iceBadgeColor: {r: 0.16, g: 0.45, b: 0.78, a: 1}
