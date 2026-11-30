@@ -93,6 +93,8 @@ namespace Game.Presentation
         private bool _freeRemove;                  // Retry with Booster: one Remove for this attempt only, not from the inventory
         // FTUE (CardSlot features/ftue.md v2): level 1, until it is won once
         private const string FtueL1Done = "ftue.l1.done";
+        private const string FtueL2Done = "ftue.l2.done";
+        private const int FtueL2Steps = 3;           // level 2: out to the floor, into a matching container, from the floor
         private const int FtueL1Taps = 2;            // guided taps before the goal bubble (CardSlot: two)
         private const float FtueSettleSeconds = 0.45f;
         private bool _ftueOn;                        // the guide runs this attempt
@@ -329,6 +331,7 @@ namespace Game.Presentation
             {
                 _ftueMoves = _session.MovesMade;
                 _presenter.GuidedTube = -1;
+                _presenter.GuidedFloorColor = null;
                 _hud.HideTutorial();
                 FtueShowLater(advance: true).Forget();
             }
@@ -416,6 +419,7 @@ namespace Game.Presentation
         {
             HideFtue();
             if (skipped == null && _level == 1) _progress.MarkFtueDone(FtueL1Done);   // the level 1 guide does not come back
+            if (skipped == null && _level == 2) _progress.MarkFtueDone(FtueL2Done);   // nor the level 2 one
             var win = skipped ?? _progress.CompleteLevel(_level, _levels.Count);   // progress + the plain reward persisted first (G19)
             if (skipped != null) _tracking.LevelSkipped(_level, _level + 1);
             else _tracking.LevelCompleted(_level, _level + 1, win.Reward);
@@ -1035,7 +1039,8 @@ namespace Game.Presentation
         private void StartFtue()
         {
             HideFtue();
-            if (_level != 1 || _session == null || _hud == null || _progress.IsFtueDone(FtueL1Done)) return;
+            if (_session == null || _hud == null) return;
+            if (_level == 1 ? _progress.IsFtueDone(FtueL1Done) : _level != 2 || _progress.IsFtueDone(FtueL2Done)) return;
             _ftueOn = true;
             _ftueStep = 0;
             _ftueMoves = _session.MovesMade;
@@ -1076,7 +1081,7 @@ namespace Game.Presentation
         private void HideFtue()
         {
             _ftueOn = false;
-            if (_presenter != null) _presenter.GuidedTube = -1;
+            if (_presenter != null) { _presenter.GuidedTube = -1; _presenter.GuidedFloorColor = null; }
             if (_hud != null) _hud.HideTutorial();
         }
 
@@ -1094,8 +1099,10 @@ namespace Game.Presentation
         private void Tutorial()
         {
             _presenter.GuidedTube = -1;
+            _presenter.GuidedFloorColor = null;
             _hud.HideTutorial();
             if (!_ftueOn || _session.Board.State != BoardState.Playing) return;
+            if (_level == 2) { TutorialL2(); return; }
             int tube = _ftueStep < FtueL1Taps ? FtueTube() : -1;
             if (tube < 0)
             {
@@ -1107,6 +1114,84 @@ namespace Game.Presentation
             if (rect.width <= 0f) { _ftueOn = false; return; }
             _presenter.GuidedTube = tube;
             _hud.ShowTutorial(rect, _loc.Get(LocKeys.FtueL1Tap));
+        }
+
+        // Level 2 (Squad Sort GDD §2.2, its select-then-drop steps made one-tap): each step teaches one way a group goes -
+        // out onto the floor when no container takes it, into the matching container, and from the floor into a container.
+        // Only the pointed tube, or the pointed buddies on the floor, take a tap; the win saves FtueL2Done.
+        private void TutorialL2()
+        {
+            var board = _session.Board;
+            if (_ftueStep >= FtueL2Steps) { _ftueOn = false; return; }
+            if (_ftueStep == 0 || _ftueStep == 1)
+            {
+                int tube = _ftueStep == 0 ? FtueFloorTube() : FtueTube();
+                var rect = tube >= 0 ? TubeHudRect(tube) : default;
+                if (rect.width <= 0f) { _ftueOn = false; return; }   // the board does not fit the guide: play on unguided
+                _presenter.GuidedTube = tube;
+                _hud.ShowTutorial(rect, _loc.Get(_ftueStep == 0 ? LocKeys.FtueL2Out : LocKeys.FtueL2Group));
+                return;
+            }
+
+            // the floor buddies whose colour a container now takes
+            foreach (PlazaCell cell in board.Plaza)
+            {
+                if (cell.IsFree || board.FindTubeFor(cell.Occupant.Color, null) == null) continue;
+                SquadColor color = cell.Occupant.Color;
+                var rect = FloorHudRect(color);
+                if (rect.width <= 0f) break;
+                _presenter.GuidedFloorColor = color;
+                _hud.ShowTutorial(rect, _loc.Get(LocKeys.FtueL2Floor));
+                return;
+            }
+            _ftueOn = false;
+        }
+
+        // a tube whose front group has nowhere to go but the floor, and whose colour no other tube shows at its front - so the
+        // floor step after it really is the only way to bring them back
+        private int FtueFloorTube()
+        {
+            var board = _session.Board;
+            if (board.PlazaFree == 0) return -1;
+            for (int i = 0; i < board.Tubes.Count; i++)
+            {
+                if (!board.CanPickTube(i)) continue;
+                SquadColor color = board.Tubes[i].Top.Color;
+                if (board.FindTubeFor(color, board.Tubes[i]) != null) continue;
+                bool shownElsewhere = false;
+                for (int j = 0; j < board.Tubes.Count && !shownElsewhere; j++)
+                    shownElsewhere = j != i && board.CanPickTube(j) && board.Tubes[j].Top.Color == color;
+                if (!shownElsewhere) return i;
+            }
+            return -1;
+        }
+
+        // the floor buddies of a colour, together, as a rect in the HUD canvas's world space
+        private Rect FloorHudRect(SquadColor color)
+        {
+            var board = _session.Board;
+            var ids = new HashSet<string>();
+            foreach (PlazaCell cell in board.Plaza)
+                if (!cell.IsFree && cell.Occupant.Color == color) ids.Add($"Buddy {cell.Occupant.Id}");
+            if (_boardInstance == null || ids.Count == 0) return default;
+            var gameCam = _layers.GetCamera(RenderLayers.GamePlay);
+            var host = (RectTransform)_layers.GetHost(RenderLayers.Ui);
+            var uiCam = _layers.GetCamera(RenderLayers.Ui);
+            Rect? all = null;
+            foreach (var hit in _boardInstance.GetComponentsInChildren<Collider2D>())
+            {
+                Transform buddy = hit.transform.parent;
+                while (buddy != null && !ids.Contains(buddy.name)) buddy = buddy.parent;
+                if (buddy == null) continue;
+                var bounds = hit.bounds;
+                Vector2 screenMin = gameCam.WorldToScreenPoint(bounds.min), screenMax = gameCam.WorldToScreenPoint(bounds.max);
+                RectTransformUtility.ScreenPointToWorldPointInRectangle(host, screenMin, uiCam, out var a);
+                RectTransformUtility.ScreenPointToWorldPointInRectangle(host, screenMax, uiCam, out var b);
+                var r = Rect.MinMaxRect(Mathf.Min(a.x, b.x), Mathf.Min(a.y, b.y), Mathf.Max(a.x, b.x), Mathf.Max(a.y, b.y));
+                all = all.HasValue ? Rect.MinMaxRect(Mathf.Min(all.Value.xMin, r.xMin), Mathf.Min(all.Value.yMin, r.yMin),
+                    Mathf.Max(all.Value.xMax, r.xMax), Mathf.Max(all.Value.yMax, r.yMax)) : r;
+            }
+            return all ?? default;
         }
 
         // the first tube whose front group can walk into another tube (not onto the plaza)

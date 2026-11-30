@@ -30,6 +30,18 @@ namespace SqadSort.SkuHeadlessTests.Squad
         public void ThereAreLevels() => Assert.That(Pack.Levels.Count, Is.GreaterThanOrEqualTo(8));
 
         [Test]
+        public void Level_2_plays_the_three_guided_taps_and_is_won()
+        {
+            // the level 2 guide (GameplayScreen.TutorialL2): out to the floor, into the matching container, from the floor
+            var board = new Board(Load(2));
+            MoveResult outToFloor = board.TapTube(0);
+            Assert.That(outToFloor.Moves.All(m => m.To.Kind == LocationKind.Plaza), Is.True, "the blues have nowhere to go but the floor");
+            Assert.That(board.TapTube(1).ClearedTubes, Has.Count.EqualTo(1), "the greens join the green container and clear");
+            int cell = board.Plaza.First(c => !c.IsFree).Index;
+            Assert.That(board.TapPlaza(cell).State, Is.EqualTo(BoardState.Won), "the blues on the floor join the last blues");
+        }
+
+        [Test]
         public void The_first_locked_container_comes_at_its_unlock_level()
         {
             int first = LevelNumbers().First(n => Load(n).Tubes.Any(t => t.Ice > 0));
