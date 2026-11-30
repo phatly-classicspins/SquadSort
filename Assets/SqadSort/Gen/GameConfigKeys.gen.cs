@@ -36,6 +36,7 @@ namespace Game.Gen
         public static readonly ConfigKey<int> BoosterUnlockGift              = new("booster.unlock_gift");
         public static readonly ConfigKey<int> HiddenLevel                    = new("element.hidden.level");
         public static readonly ConfigKey<int> HouseLevel                     = new("element.house.level");
+        public static readonly ConfigKey<int> LockedLevel                    = new("element.locked.level");
         public static readonly ConfigKey<int> LivesMax                       = new("lives_max");
         public static readonly ConfigKey<int> LivesRefillMinutes             = new("life_refill_minutes");
         public static readonly ConfigKey<string> TermsUrl                       = new("legal.terms_url");

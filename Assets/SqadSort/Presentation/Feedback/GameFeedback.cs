@@ -58,6 +58,10 @@ namespace Game.Presentation
         public void Revealed() => Play(AudioKeys.SfxReveal, HapticType.Light);
         /// <summary>House Open: a house opened after the squad of its colour left.</summary>
         public void HouseOpened() => Play(AudioKeys.SfxHouseOpen, HapticType.Medium);
+        /// <summary>Ice Crack: a squad cleared and a Locked Container's counter dropped.</summary>
+        public void IceCracked() => Play(AudioKeys.SfxIceCrack, HapticType.Light);
+        /// <summary>Ice Break: a Locked Container's counter reached 0 and the ice broke.</summary>
+        public void IceBroke() => Play(AudioKeys.SfxIceBreak, HapticType.Medium);
         /// <summary>Undo: the last move was rewound.</summary>
         public void Undone() => Play(AudioKeys.SfxUndo, HapticType.Light);
         /// <summary>Shuffle: a container's buddies were mixed.</summary>

@@ -35,8 +35,6 @@ namespace Game.Infrastructure
                 var asset = Resources.Load<TextAsset>(PackPath);
                 if (asset == null) throw new InvalidOperationException($"No level pack at Resources/{PackPath}.json.");
                 _pack = LevelPackParser.Parse(asset.text);
-                if (_pack.IgnoredBarriers > 0)
-                    _log.Warn($"[Levels] {_pack.IgnoredBarriers} barrier(s) in the level pack have no rule yet; those tubes play as plain tubes.");
                 return _pack;
             }
         }

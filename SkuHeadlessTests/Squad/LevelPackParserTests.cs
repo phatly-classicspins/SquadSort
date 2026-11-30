@@ -50,11 +50,20 @@ namespace SqadSort.SkuHeadlessTests.Squad
         }
 
         [Test]
-        public void A_curtain_is_a_house_of_its_unlock_colour_and_a_barrier_plays_as_a_plain_tube()
+        public void A_curtain_is_a_house_of_its_unlock_colour_and_a_barrier_is_a_locked_container()
         {
             Assert.That(Level.Tubes[1].HouseColor, Is.EqualTo(SquadColor.Yellow));
+            Assert.That(Level.Tubes[1].Ice, Is.EqualTo(0));
             Assert.That(Level.Tubes[2].HouseColor, Is.Null);
-            Assert.That(LevelPackParser.Parse(Pack).IgnoredBarriers, Is.EqualTo(1));
+            Assert.That(Level.Tubes[2].Ice, Is.EqualTo(1), "a barrier without a count thaws after one squad");
+            Assert.That(LevelPackParser.Parse(Pack).LockedContainers, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void A_barrier_count_sets_how_many_squads_thaw_it()
+        {
+            string pack = Pack.Replace(@"{ ""type"": ""BarrierFeatureData"" }", @"{ ""type"": ""BarrierFeatureData"", ""count"": 3 }");
+            Assert.That(LevelPackParser.Parse(pack).Levels.Single().Tubes[2].Ice, Is.EqualTo(3));
         }
 
         [Test]

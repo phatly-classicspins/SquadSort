@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using LitMotion;
+using TMPro;
 using UnityEngine;
 
 namespace Game.Views
@@ -75,6 +76,22 @@ namespace Game.Views
         [SerializeField] private GameObject _houseModel;
         [SerializeField] private float _modelCellSize = 1.15f;
         [SerializeField] private float _characterScale = 100f;
+
+        [Header("Locked Container (ice)")]
+        [Tooltip("Transparent URP Lit, white; the ice block and its shards are tinted through a property block.")]
+        [SerializeField] private Material _iceMaterial;
+        [SerializeField] private Color _iceColor = new Color(0.55f, 0.83f, 1f, 0.72f);
+        [Tooltip("The frosted top face laid over the block.")]
+        [SerializeField] private Color _iceFrostColor = new Color(0.92f, 0.98f, 1f, 0.45f);
+        [SerializeField] private Color _iceCrackColor = new Color(1f, 1f, 1f, 0.9f);
+        [Tooltip("Ice block height over the tray floor, world units; it covers the sleeping buddies.")]
+        [SerializeField] private float _iceHeight = 120f;
+        [SerializeField] private Color _iceBadgeColor = new Color(0.16f, 0.45f, 0.78f, 1f);
+        [SerializeField] private Color _iceBadgeRim = new Color(1f, 1f, 1f, 1f);
+        [SerializeField] private float _iceBadgeSize = 92f;
+        [SerializeField] private TMP_FontAsset _iceFont;
+        [SerializeField] private float _iceCountSize = 64f;
+        [SerializeField] private int _iceShards = 10;
 
         [Header("Fit (world units)")]
         [SerializeField] private float _marginSide;
@@ -333,6 +350,139 @@ namespace Game.Views
                 });
         }
 
+        // ------------------------------------------------------------------ Locked Container (Squad Sort GDD 1.4, 3.3)
+
+        /// <summary>
+        /// Show the tube frozen with <paramref name="count"/> squads still to clear: a light-blue ice block over the tray, the
+        /// buddies showing through, and a counter badge on top. A lower count cracks the ice one stage more once
+        /// <paramref name="delay"/> has passed (right after the squad that dropped it); 0 shatters it and the tube is open.
+        /// </summary>
+        public void SetTubeIce(int tube, int count, float delay = 0f)
+        {
+            if (!_tubes.TryGetValue(tube, out TubeParts t)) return;
+            if (t.Ice == null)
+            {
+                if (count > 0) t.Ice = BuildIce(t, count);
+                return;
+            }
+
+            IceParts ice = t.Ice;
+            if (count == ice.Shown) return;
+            ice.Shown = count;
+            if (count <= 0) t.Ice = null;
+            LMotion.Create(0f, 1f, Mathf.Max(0.01f, delay))
+                .WithOnComplete(() =>
+                {
+                    if (count <= 0) Shatter(t, ice);
+                    else Crack(ice, count);
+                })
+                .RunWithoutBinding();
+        }
+
+        private IceParts BuildIce(TubeParts t, int count)
+        {
+            var ice = new IceParts { Start = count, Shown = count };
+            ice.Root = new GameObject("Ice").transform;
+            ice.Root.gameObject.layer = t.Frame.gameObject.layer;
+            ice.Root.SetParent(t.Frame, false);
+            Material glass = _iceMaterial != null ? _iceMaterial : _lit;
+            float w = t.Width + _trayWall;
+            float len = t.Length + _trayWall;
+            MeshRenderer block = BoardPiece.Create("Block", ice.Root, glass, new Vector3(w, _iceHeight, len), _trayWall * 1.5f,
+                new Vector3(0f, _iceHeight * 0.5f, 0f), _iceColor);
+            block.sortingOrder = 1;   // over the buddies inside, which show through
+            MeshRenderer frost = BoardPiece.Create("Frost", ice.Root, glass, new Vector3(w * 0.9f, 4f, len * 0.94f), 2f,
+                new Vector3(0f, _iceHeight + 1f, 0f), _iceFrostColor);
+            frost.sortingOrder = 2;
+
+            // Crack lines across the top, shown one stage per squad cleared.
+            int lines = Mathf.Max(2, Mathf.Min(6, count * 2));
+            for (int i = 0; i < lines; i++)
+            {
+                float z = Mathf.Lerp(-len * 0.38f, len * 0.38f, (i + 0.5f) / lines);
+                MeshRenderer crack = BoardPiece.Create($"Crack {i}", ice.Root, glass, new Vector3(w * 0.7f, 2f, 5f), 1f,
+                    new Vector3((i % 2 == 0 ? -1f : 1f) * w * 0.08f, _iceHeight + 1f, z), _iceCrackColor);
+                crack.transform.localRotation = Quaternion.Euler(0f, (i % 2 == 0 ? 1f : -1f) * (24f + 11f * (i % 3)), 0f);
+                crack.sortingOrder = 2;
+                crack.gameObject.SetActive(false);
+                ice.Cracks.Add(crack);
+            }
+
+            // The counter badge stands square to the camera at the closed end, so it covers no buddy's face.
+            ice.Badge = new GameObject("Badge").transform;
+            ice.Badge.gameObject.layer = ice.Root.gameObject.layer;
+            ice.Badge.SetParent(ice.Root, false);
+            ice.Badge.localPosition = new Vector3(0f, _iceHeight, len * 0.5f);
+            ice.Badge.rotation = Quaternion.identity;
+            // round: a sphere flattened toward the camera
+            MeshRenderer rim = BoardPiece.Create("Rim", ice.Badge, _lit, Vector3.one * _iceBadgeSize, _iceBadgeSize * 0.5f,
+                new Vector3(0f, 0f, 4f), _iceBadgeRim);
+            rim.transform.localScale = new Vector3(1f, 1f, 0.12f);
+            MeshRenderer disc = BoardPiece.Create("Disc", ice.Badge, _lit, Vector3.one * (_iceBadgeSize * 0.82f), _iceBadgeSize * 0.41f,
+                Vector3.zero, _iceBadgeColor);
+            disc.transform.localScale = new Vector3(1f, 1f, 0.12f);
+            rim.sortingOrder = 3;
+            disc.sortingOrder = 3;
+            var text = new GameObject("Count", typeof(RectTransform)).AddComponent<TextMeshPro>();
+            text.gameObject.layer = ice.Badge.gameObject.layer;
+            text.transform.SetParent(ice.Badge, false);
+            text.transform.localPosition = new Vector3(0f, 0f, -6f);
+            text.rectTransform.sizeDelta = new Vector2(_iceBadgeSize, _iceBadgeSize);
+            if (_iceFont != null) text.font = _iceFont;
+            text.isOrthographic = true;
+            text.fontSize = _iceCountSize;
+            text.alignment = TextAlignmentOptions.Center;
+            text.color = Color.white;
+            text.sortingOrder = 4;
+            text.text = count.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            ice.Count = text;
+            return ice;
+        }
+
+        // one stage more: the number ticks down with a punch and the next crack lines show
+        private void Crack(IceParts ice, int count)
+        {
+            if (ice.Root == null) return;
+            ice.Count.text = count.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            float broken = 1f - (float)count / Mathf.Max(1, ice.Start);
+            int show = Mathf.CeilToInt(broken * ice.Cracks.Count);
+            for (int i = 0; i < ice.Cracks.Count; i++) ice.Cracks[i].gameObject.SetActive(i < show);
+            Transform badge = ice.Badge;
+            LMotion.Create(1.35f, 1f, MotionTokens.CelebratePop).WithEase(Ease.OutBack)
+                .Bind(k => { if (badge != null) badge.localScale = Vector3.one * k; });
+        }
+
+        // at 0 the ice bursts into shards that fly off and fade; the tube under it is an ordinary tube again
+        private void Shatter(TubeParts t, IceParts ice)
+        {
+            if (ice.Root == null || t.Frame == null) return;
+            Material glass = _iceMaterial != null ? _iceMaterial : _lit;
+            var size = new Vector3(t.Width, _iceHeight, t.Length);
+            var rnd = new System.Random(ice.Root.GetInstanceID());
+            Destroy(ice.Root.gameObject);
+            const float fly = 0.45f;
+            for (int i = 0; i < _iceShards; i++)
+            {
+                float s = _pitch * (0.18f + 0.14f * (float)rnd.NextDouble());
+                var from = new Vector3(((float)rnd.NextDouble() - 0.5f) * size.x, size.y * (0.3f + 0.6f * (float)rnd.NextDouble()),
+                    ((float)rnd.NextDouble() - 0.5f) * size.z);
+                MeshRenderer shard = BoardPiece.Create($"Shard {i}", t.Frame, glass, new Vector3(s, s * 0.7f, s), s * 0.2f, from, _iceColor);
+                shard.sortingOrder = 1;
+                Transform tr = shard.transform;
+                Quaternion spin = Quaternion.Euler(rnd.Next(360), rnd.Next(360), rnd.Next(360));
+                Vector3 to = from + new Vector3(from.x * 1.6f, _iceHeight * 1.4f, from.z * 0.6f);
+                LMotion.Create(0f, 1f, fly).WithEase(Ease.OutQuad)
+                    .WithOnComplete(() => { if (tr != null) Destroy(tr.gameObject); })
+                    .Bind(k =>
+                    {
+                        if (tr == null) return;
+                        tr.localPosition = Vector3.Lerp(from, to, k);
+                        tr.localRotation = spin * Quaternion.Euler(k * 220f, k * 140f, 0f);
+                        tr.localScale = Vector3.one * (1f - k);
+                    });
+            }
+        }
+
         /// <summary>Shrink the tube away after <paramref name="delay"/> seconds.</summary>
         public void RemoveTube(int tube, float delay)
         {
@@ -562,6 +712,17 @@ namespace Game.Views
             public float Width { get; }
             public float Length { get; }
             public GameObject House { get; set; }
+            public IceParts Ice { get; set; }
+        }
+
+        private sealed class IceParts
+        {
+            public Transform Root;
+            public Transform Badge;
+            public TextMeshPro Count;
+            public readonly List<MeshRenderer> Cracks = new List<MeshRenderer>();
+            public int Start;
+            public int Shown;
         }
     }
 

@@ -282,6 +282,13 @@
           },
           "description": "SqadSort config key element.house.level",
           "valueType": "NUMBER"
+        },
+        "element_locked_level": {
+          "defaultValue": {
+            "value": "25"
+          },
+          "description": "SqadSort config key element.locked.level",
+          "valueType": "NUMBER"
         }
       }
     },

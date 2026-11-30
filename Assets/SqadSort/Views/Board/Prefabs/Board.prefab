@@ -414,6 +414,17 @@ MonoBehaviour:
   _houseModel: {fileID: 919132149155446097, guid: a2b5e8ef83b7d75438863a71576b15f8, type: 3}
   _modelCellSize: 1.15
   _characterScale: 105
+  _iceMaterial: {fileID: 2100000, guid: 70d900ef21387a348b206a7e39fef37c, type: 2}
+  _iceColor: {r: 0.55, g: 0.83, b: 1, a: 0.72}
+  _iceFrostColor: {r: 0.92, g: 0.98, b: 1, a: 0.45}
+  _iceCrackColor: {r: 1, g: 1, b: 1, a: 0.9}
+  _iceHeight: 120
+  _iceBadgeColor: {r: 0.16, g: 0.45, b: 0.78, a: 1}
+  _iceBadgeRim: {r: 1, g: 1, b: 1, a: 1}
+  _iceBadgeSize: 92
+  _iceFont: {fileID: 11400000, guid: fd7378c29902d614e85eca0a1262ec2a, type: 2}
+  _iceCountSize: 64
+  _iceShards: 10
   _marginSide: 43
   _marginTop: 210
   _marginBottom: 210

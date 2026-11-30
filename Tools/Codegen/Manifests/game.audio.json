@@ -24,6 +24,8 @@
     { "id": "SfxChipFly", "value": "sfx_chip_fly", "order": 13 },
     { "id": "SfxUndo", "value": "sfx_undo", "order": 14 },
     { "id": "SfxRemove", "value": "sfx_remove", "order": 15 },
-    { "id": "SfxHouseOpen", "value": "sfx_house_open", "order": 16 }
+    { "id": "SfxHouseOpen", "value": "sfx_house_open", "order": 16 },
+    { "id": "SfxIceCrack", "value": "sfx_ice_crack", "order": 17 },
+    { "id": "SfxIceBreak", "value": "sfx_ice_break", "order": 18 }
   ]
 }

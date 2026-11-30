@@ -63,15 +63,18 @@ namespace Game.Domain
             ClearedTubes = NoInts;
             OpenedHouses = NoInts;
             RevealedBuddies = NoInts;
+            IcedTubes = NoInts;
         }
 
-        internal MoveResult(List<BuddyMove> moves, List<int> cleared, List<int> opened, List<int> revealed, BoardState state)
+        internal MoveResult(List<BuddyMove> moves, List<int> cleared, List<int> opened, List<int> revealed, BoardState state,
+            List<int> iced = null)
         {
             Reject = RejectReason.None;
             Moves = moves;
             ClearedTubes = cleared;
             OpenedHouses = opened;
             RevealedBuddies = revealed;
+            IcedTubes = (IReadOnlyList<int>)iced ?? NoInts;
             State = state;
         }
 
@@ -87,6 +90,9 @@ namespace Game.Domain
 
         /// <summary>Hidden buddies that became visible.</summary>
         public IReadOnlyList<int> RevealedBuddies { get; }
+
+        /// <summary>Locked Containers whose ice counter dropped; one whose <see cref="Tube.Ice"/> is now 0 broke free.</summary>
+        public IReadOnlyList<int> IcedTubes { get; }
 
         public BoardState State { get; }
     }
