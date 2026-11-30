@@ -569,6 +569,9 @@ namespace Game.Views
             button.SetState(count, unlocked, unlockLevel, icon);
         }
 
+        /// <summary>Mark the booster armed (its tile pulses) or not.</summary>
+        public void SetBoosterActive(MoneySortBoosterType type, bool active) => GetBoosterButton(type)?.SetActive(active);
+
         private BoosterButtonUI GetBoosterButton(MoneySortBoosterType type)
         {
             if (_boosterButtons == null)

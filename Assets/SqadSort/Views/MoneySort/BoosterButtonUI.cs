@@ -23,7 +23,33 @@ namespace Game.Views
 
         private Action<MoneySortBoosterType> _clickHandler;
 
+        [Tooltip("While its booster is armed (waiting for a tap on the board) the tile pulses by this much, this many times a second.")]
+        [SerializeField] private float _activePulse = 0.08f;
+        [SerializeField] private float _activeRate = 2.2f;
+
+        private bool _active;
+        private float _activeTime;
+
         public MoneySortBoosterType Type => _boosterType;
+
+        /// <summary>Armed: the tile pulses until the booster is used or cancelled.</summary>
+        public void SetActive(bool active)
+        {
+            if (_active == active) return;
+            _active = active;
+            _activeTime = 0f;
+            if (!active) PulseTarget.localScale = Vector3.one;
+        }
+
+        private Transform PulseTarget => _button != null ? _button.transform : transform;
+
+        private void Update()
+        {
+            if (!_active) return;
+            _activeTime += Time.unscaledDeltaTime;
+            float k = 0.5f - 0.5f * Mathf.Cos(_activeTime * _activeRate * Mathf.PI * 2f);
+            PulseTarget.localScale = Vector3.one * (1f + _activePulse * k);
+        }
         public Sprite Icon => _icon != null ? _icon.sprite : _button?.image?.sprite;
         public RectTransform RectTransform => _button != null ? _button.transform as RectTransform : transform as RectTransform;
 

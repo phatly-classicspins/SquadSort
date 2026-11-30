@@ -611,7 +611,7 @@ namespace Game.Views
         /// <summary>Redraw the booster bar under the tray.</summary>
         public void SetBoosters(BoosterTileVisual[] tiles)
         {
-            if(_moneySortHud!=null){EnsureBuilt();_tiles=tiles??Array.Empty<BoosterTileVisual>();for(int i=0;i<_tiles.Length&&i<3;i++)_moneySortHud.SetBoosterState(MoneySortUiValue.Booster(i),MoneySortUiValue.Number(_tiles[i].Badge),_tiles[i].Locked==null,MoneySortUiValue.Number(_tiles[i].Locked));return;}
+            if(_moneySortHud!=null){EnsureBuilt();_tiles=tiles??Array.Empty<BoosterTileVisual>();for(int i=0;i<_tiles.Length&&i<3;i++){_moneySortHud.SetBoosterState(MoneySortUiValue.Booster(i),MoneySortUiValue.Number(_tiles[i].Badge),_tiles[i].Locked==null,MoneySortUiValue.Number(_tiles[i].Locked));_moneySortHud.SetBoosterActive(MoneySortUiValue.Booster(i),_tiles[i].Active);}return;}
 
             EnsureBuilt();
             tiles ??= Array.Empty<BoosterTileVisual>();
