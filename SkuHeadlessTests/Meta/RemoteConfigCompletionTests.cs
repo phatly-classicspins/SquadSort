@@ -39,17 +39,17 @@ namespace SqadSort.SkuHeadlessTests.Meta
             var store=new TestStore();var tuning=new EconomyTuning {RetryBoosterMaxPerDay=2};
             var svc=new LevelProgressService(store,new TestWallet(),tuning,new TestFacts());
             var now=new DateTimeOffset(2026,11,12,12,0,0,TimeSpan.FromHours(7));
-            Assert.That(svc.GrantRestartBoosterFromAd(now),Is.True);
+            Assert.That(svc.UseRetryBooster(now),Is.True);
             store.Progress.CopyFrom(store.Progress.Clone());
             store.Fail=true;
-            Assert.That(svc.GrantRestartBoosterFromAd(now),Is.False);
+            Assert.That(svc.UseRetryBooster(now),Is.False);
             Assert.That(svc.RetryBoostersLeft(now),Is.EqualTo(1));
-            Assert.That(svc.Boosters(Booster.Remove),Is.EqualTo(1));
+            Assert.That(svc.Boosters(Booster.Remove),Is.Zero, "the free Remove never enters the inventory");
             store.Fail=false;
-            Assert.That(svc.GrantRestartBoosterFromAd(now),Is.True);
-            Assert.That(svc.GrantRestartBoosterFromAd(now),Is.False);
+            Assert.That(svc.UseRetryBooster(now),Is.True);
+            Assert.That(svc.UseRetryBooster(now),Is.False);
             Assert.That(svc.RetryBoostersLeft(now.AddDays(1)),Is.EqualTo(2));
-            Assert.That(svc.GrantRestartBoosterFromAd(now.AddDays(1)),Is.True);
+            Assert.That(svc.UseRetryBooster(now.AddDays(1)),Is.True);
         }
 
         [Test] public void Revive_ad_limit_is_separate_from_paid_revives()

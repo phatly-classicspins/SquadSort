@@ -126,17 +126,20 @@ namespace Game.Application
             return before + 1 >= _tuning.SkipLevelFailCount;
         }
 
-        // MoneySort's restart help offer: after two losses, once per level, only after Magnet (Remove) unlock.
         /// <summary>Skip on a fresh retry, after the loss has already been recorded.</summary>
         public bool CanOfferSkipAfterRestart(int level, bool tutorialLevel, DateTimeOffset now) =>
             CanOfferSkip(level, tutorialLevel, now) && _store.Progress.SkipFailLevel == level &&
             _store.Progress.SkipFailCount >= _tuning.SkipLevelFailCount;
-        public bool CanOfferRestartBooster(int level, DateTimeOffset now = default) => RetryBoostersLeft(now) > 0 && IsUnlocked(Booster.Remove) &&
-            _store.Progress.SkipFailLevel == level && _store.Progress.SkipFailCount >= 2 &&
-            _store.Progress.RestartBoosterOfferedLevel != level;
+        /// <summary>
+        /// Retry with Booster (Squad Sort GDD §7.4): restarting <paramref name="level"/> (from the lose screen or the restart
+        /// button) with no Remove left offers one free Remove for a rewarded ad — once Remove has unlocked, never in the first
+        /// <see cref="RetryBoosterFirstLevels"/> levels, at most <c>retry_booster_max_per_day</c> times a day.
+        /// </summary>
+        public bool CanOfferRetryBooster(int level, DateTimeOffset now = default) =>
+            level > RetryBoosterFirstLevels && IsUnlocked(Booster.Remove) && Boosters(Booster.Remove) == 0 && RetryBoostersLeft(now) > 0;
 
-        public bool TryMarkRestartBoosterOffered(int level, DateTimeOffset now = default) => CanOfferRestartBooster(level, now) &&
-            Transact(p => p.RestartBoosterOfferedLevel = level, 0);
+        /// <summary>The first levels never offer Retry with Booster (Squad Sort GDD §7.4).</summary>
+        public const int RetryBoosterFirstLevels = 3;
         public int SkipLevelCoinCost => _tuning.SkipLevelCoinCost;
         public bool CanAffordSkip => Coins >= _tuning.SkipLevelCoinCost;
 
@@ -407,11 +410,15 @@ namespace Game.Application
             return Math.Max(0, _tuning.RetryBoosterMaxPerDay - used);
         }
 
-        public bool GrantRestartBoosterFromAd(DateTimeOffset now = default)
+        /// <summary>
+        /// The Retry with Booster ad completed: count it against today's limit. The Remove it gives is for this attempt only —
+        /// the screen holds it, it never enters the inventory and is lost if unused (Squad Sort GDD §7.4). False when the limit is
+        /// reached or the save failed: then no free Remove.
+        /// </summary>
+        public bool UseRetryBooster(DateTimeOffset now = default)
         {
             if (RetryBoostersLeft(now) <= 0) return false;
             if (!Transact(p => {
-                Add(p, Booster.Remove, 1);
                 p.RetryBoostersToday = (p.RetryBoosterDay == Day(now) ? p.RetryBoostersToday : 0) + 1;
                 p.RetryBoosterDay = Day(now);
             }, 0)) return false;

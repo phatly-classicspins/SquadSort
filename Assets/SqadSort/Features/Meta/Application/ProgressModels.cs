@@ -61,7 +61,7 @@ namespace Game.Application
         /// <summary>D-064 Skip Level: losses in a row on <see cref="SkipFailLevel"/> (a win, a skip or a loss elsewhere restarts it), and
         /// the skips used on <see cref="SkipDay"/> (local date as yyyymmdd; another day ⇒ none used yet).</summary>
         public int SkipFailLevel, SkipFailCount, SkipDay, SkipsToday;
-        public int RestartBoosterOfferedLevel;
+        public int RestartBoosterOfferedLevel;   // unused since Retry with Booster follows Squad Sort GDD §7.4; kept for old saves
         public int RetryBoosterDay, RetryBoostersToday;
         /// <summary>D-067 Shop (features/shop.md): one-time packs bought (ids of <c>ShopCatalog</c>), unlimited lives until (Unix seconds
         /// UTC, 0 = none), and when the Starter Pack window opened (0 = not yet).</summary>

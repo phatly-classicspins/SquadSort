@@ -90,6 +90,7 @@ namespace Game.Presentation
         private bool _busy;
         private int _shuffleChargesArmed = -1;   // the session's Shuffle count when the booster was armed; -1 = not armed
         private int _removeChargesArmed = -1;      // Remove charges when it was armed (-1 = not armed)
+        private bool _freeRemove;                  // Retry with Booster: one Remove for this attempt only, not from the inventory
         // FTUE (CardSlot features/ftue.md v2): level 1, until it is won once
         private const string FtueL1Done = "ftue.l1.done";
         private const int FtueL1Taps = 2;            // guided taps before the goal bubble (CardSlot: two)
@@ -239,6 +240,7 @@ namespace Game.Presentation
             _session = new LevelSession(level, _data, _random, charges);
             _shuffleChargesArmed = -1;
             _removeChargesArmed = -1;
+            _freeRemove = false;   // a free Remove not used is lost with the attempt
             _hintLeft = null;
             EndBoosterGuide();
             HideFtue();
@@ -345,7 +347,7 @@ namespace Game.Presentation
             for (int i = 0; i < 3; i++)
             {
                 var id = (Booster)i;
-                int n = _progress.Boosters(id);
+                int n = Owned(id);
                 bool open = _progress.IsUnlocked(id);
                 tiles[i] = new BoosterTileVisual
                 {
@@ -962,7 +964,7 @@ namespace Game.Presentation
             var id = (Booster)index;
             if (!_progress.IsUnlocked(id)) return;                                         // a locked tile does nothing
             HideElementTutorial();
-            if (_progress.Boosters(id) == 0) { Guard(() => Buy(id)); return; }
+            if (Owned(id) == 0) { Guard(() => Buy(id)); return; }
             bool guided = _boosterGuideStep == BoosterGuideStep.Booster;
 
             bool used = false;
@@ -1014,7 +1016,8 @@ namespace Game.Presentation
         {
             bool used = _session != null && _removeChargesArmed >= 0 && _session.Charges(Booster.Remove) < _removeChargesArmed;
             _removeChargesArmed = -1;
-            if (used) _progress.TryUseBooster(Booster.Remove);
+            if (used && _freeRemove) _freeRemove = false;   // the free one goes first and never touches the inventory
+            else if (used) _progress.TryUseBooster(Booster.Remove);
             if (_boosterGuideStep == BoosterGuideStep.Tube && _guidedBooster == Booster.Remove)
             {
                 if (used) CompleteBoosterGuide();
@@ -1577,9 +1580,13 @@ namespace Game.Presentation
             if (home) { GoHome(); return; }
             await Restart(_level);
             if (trigger == TrackingNames.LoseRestart) await OfferRetryAfterRestart();
+            else await OfferRestartBooster();   // GDD §7.4: the restart button offers it too
         }
 
-        // after a lose-restart, one help popup: Skip Level (an ad) first, else the Restart Booster (Money Sort)
+        // boosters the player can use now: the saved ones, plus the free Remove of Retry with Booster
+        private int Owned(Booster id) => _progress.Boosters(id) + (id == Booster.Remove && _freeRemove ? 1 : 0);
+
+        // after a lose-restart, one help popup: Skip Level (an ad) first, else Retry with Booster
         private async UniTask OfferRetryAfterRestart()
         {
             if (_progress.CanOfferSkipAfterRestart(_level, false, _clock.UtcNow) && await AdReady(AdPlacements.RewardedSkipLevel))
@@ -1593,18 +1600,25 @@ namespace Game.Presentation
             await OfferRestartBooster();
         }
 
+        // Retry with Booster (Squad Sort GDD §7.4): the restarted level with no Remove left offers one free Remove for an ad. It
+        // comes armed (selected); it is for this attempt only and lost if unused. Closed, failed or no ad: a normal restart.
         private async UniTask OfferRestartBooster()
         {
-            if (!_progress.CanOfferRestartBooster(_level, _clock.UtcNow) || !await AdReady(AdPlacements.RewardedBooster)) return;
-            if (!_progress.TryMarkRestartBoosterOffered(_level, _clock.UtcNow)) return;
+            if (!_progress.CanOfferRetryBooster(_level, _clock.UtcNow) || !await AdReady(AdPlacements.RewardedBooster)) return;
             const int amount = 1;
             bool watch = await ShowRetryUI(AssetKeys.UI.RestartBoosterUI, _loc.Get(LocKeys.RestartBoosterTitle), _loc.Get(LocKeys.RestartBoosterBody),
                 _loc.Get(LocKeys.RestartBoosterGet), new[] { _loc.Get(LocKeys.BoosterCount, amount) });
             if (!watch) return;
             if (await Rewarded(AdPlacements.RewardedBooster, TrackingNames.Booster(Booster.Remove),
-                    Reward(TrackingNames.Booster(Booster.Remove), amount)) && _progress.GrantRestartBoosterFromAd(_clock.UtcNow))
+                    Reward(TrackingNames.Booster(Booster.Remove), amount)) && _progress.UseRetryBooster(_clock.UtcNow))
             {
+                _freeRemove = true;
                 _feedback.BoosterReward();
+                if (_session != null && _session.Board.State == BoardState.Playing && !_presenter.IsRemovePicking)
+                {
+                    _removeChargesArmed = _session.Charges(Booster.Remove);
+                    _presenter.BeginRemovePick();   // "restart with 1 free Remove selected"
+                }
                 Draw();
             }
         }
