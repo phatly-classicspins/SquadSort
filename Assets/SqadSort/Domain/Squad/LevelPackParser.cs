@@ -22,9 +22,9 @@ namespace Game.Domain
     /// <see cref="TubeDirection.Down"/>); any other side is read from the plaza cell beside it.</item>
     /// <item><c>pets</c> run closed end → mouth (the last one is the front), each a colour index; <c>hidden</c> non-zero ⇒ "?".</item>
     /// <item>A <c>CurtainFeatureData</c> locks the tube in a house of <c>UnlockColorIndex</c>'s colour (GDD §2.2b-12).</item>
-    /// <item>A <c>BarrierFeatureData</c> freezes the tube as a Locked Container (Squad Sort GDD §1.4): it thaws after
-    /// <c>count</c> squads clear (1 when the field is missing). <see cref="LevelPack.LockedContainers"/> counts them.</item>
-    /// <item>A <c>RestrictedFeatureData</c> makes it a Restricted Container (Squad Sort GDD §1.4): pets of <c>ColorIndex</c>'s
+    /// <item>A <c>LockedFeatureData</c> freezes the tube as a Locked Container (Squad Sort GDD §1.4): it thaws after
+    /// <c>Count</c> squads clear. <see cref="LevelPack.LockedContainers"/> counts them.</item>
+    /// <item>A <c>RestrictedFeatureData</c> makes it a Restricted Container (Squad Sort GDD §1.4): pets of <c>BlockColorIndex</c>'s
     /// colour can never enter. It may not start holding that colour.</item>
     /// <item><c>keyColors</c>, <c>offset</c>, <c>holes</c> and <c>levelDuration</c> have no rule in this game and are ignored.</item>
     /// <item>The pack names no Add Container position, so the spare tube goes to the free slot nearest the plaza's middle.</item>
@@ -107,10 +107,10 @@ namespace Game.Domain
                         var fd = Obj(feature, "a feature");
                         string type = fd.TryGetValue("type", out object t) && t is string ts ? ts : string.Empty;
                         if (type == "CurtainFeatureData") house = ColorOf(Int(Field(fd, "UnlockColorIndex")));
-                        else if (type == "RestrictedFeatureData") blocked = ColorOf(Int(Field(fd, "ColorIndex")));
-                        else if (type == "BarrierFeatureData")
+                        else if (type == "RestrictedFeatureData") blocked = ColorOf(Int(Field(fd, "BlockColorIndex")));
+                        else if (type == "LockedFeatureData")
                         {
-                            ice = Math.Max(1, OptInt(fd, "count", 1));
+                            ice = Math.Max(1, Int(Field(fd, "Count")));
                             barriers++;
                         }
                     }
@@ -339,7 +339,7 @@ namespace Game.Domain
 
         public IReadOnlyList<LevelDefinition> Levels { get; }
 
-        /// <summary>How many Locked Containers (<c>BarrierFeatureData</c>) the pack carries.</summary>
+        /// <summary>How many Locked Containers (<c>LockedFeatureData</c>) the pack carries.</summary>
         public int LockedContainers { get; }
     }
 }

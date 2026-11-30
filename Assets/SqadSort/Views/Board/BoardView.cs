@@ -505,6 +505,8 @@ namespace Game.Views
             sign.SetParent(t.Frame, false);
             sign.localPosition = new Vector3(0f, _trayWallHeight + _signSize * 0.25f, -t.Length * 0.5f);   // centred on the opening
             sign.rotation = Quaternion.identity;
+            // Toward the orthographic camera: the same spot on screen, but in front of a house model over the tube.
+            sign.position += Vector3.back * (_houseHeight * 2f * _content.lossyScale.z);
             Color face = _look.SquadColor(colorId);
 
             // round: spheres flattened toward the camera
