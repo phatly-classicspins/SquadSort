@@ -3,65 +3,69 @@ using NUnit.Framework;
 
 namespace SqadSort.SkuHeadlessTests.Meta
 {
+    /// <summary>Retry with Booster (Squad Sort GDD §7.4): a free Remove for an ad when a level restarts with none left.</summary>
     public class RestartBoosterTests
     {
         private TestStore store;
         private LevelProgressService service;
+        private int removeLevel;
+
         [SetUp] public void SetUp()
         {
             store = new TestStore();
-            service = new LevelProgressService(store, new TestWallet(), new EconomyTuning(), new TestFacts());
+            var tuning = new EconomyTuning();
+            removeLevel = tuning.RemoveUnlockLevel;
+            service = new LevelProgressService(store, new TestWallet(), tuning, new TestFacts());
         }
-        [Test] public void Requires_two_losses_and_an_unlocked_add_container()
+
+        [Test] public void Offered_on_any_restart_once_Remove_is_unlocked_and_none_is_left()
         {
-            service.RecordLoss(16);
-            service.RecordLoss(16);
-            Assert.That(service.CanOfferRestartBooster(16), Is.False);
-            service.UnlockBoostersFor(16);
-            Assert.That(service.CanOfferRestartBooster(16), Is.True);
-            Assert.That(service.CanOfferRestartBooster(17), Is.False);
+            Assert.That(service.CanOfferRetryBooster(removeLevel), Is.False, "Remove not unlocked yet");
+            service.UnlockBoostersFor(removeLevel);
+            while (service.Boosters(Booster.Remove) > 0) service.TryUseBooster(Booster.Remove);   // the unlock gift used up
+            Assert.That(service.CanOfferRetryBooster(removeLevel), Is.True, "no losing streak needed");
+            Assert.That(service.CanOfferRetryBooster(removeLevel), Is.True, "and not just once per level");
         }
-        [Test] public void Does_not_offer_after_the_first_loss()
+
+        [Test] public void Not_offered_while_a_Remove_is_owned()
         {
-            service.UnlockBoostersFor(16);
-            service.RecordLoss(16);
-            Assert.That(service.TryMarkRestartBoosterOffered(16), Is.False);
+            service.UnlockBoostersFor(removeLevel);
+            Assert.That(service.Boosters(Booster.Remove), Is.GreaterThan(0));
+            Assert.That(service.CanOfferRetryBooster(removeLevel), Is.False);
         }
-        [Test] public void Marking_persists_once_and_survives_clone_restore()
+
+        [Test] public void Never_in_the_first_three_levels()
         {
-            service.UnlockBoostersFor(16);
-            service.RecordLoss(16); service.RecordLoss(16);
-            Assert.That(service.TryMarkRestartBoosterOffered(16), Is.True);
-            store.Progress.CopyFrom(store.Progress.Clone());
-            Assert.That(service.TryMarkRestartBoosterOffered(16), Is.False);
+            var tuning = new EconomyTuning { RemoveUnlockLevel = 1 };
+            service = new LevelProgressService(store, new TestWallet(), tuning, new TestFacts());
+            service.UnlockBoostersFor(1);
+            while (service.Boosters(Booster.Remove) > 0) service.TryUseBooster(Booster.Remove);
+            Assert.That(service.CanOfferRetryBooster(3), Is.False);
+            Assert.That(service.CanOfferRetryBooster(4), Is.True);
         }
-        [Test] public void Failed_save_does_not_consume_the_offer()
+
+        [Test] public void The_daily_limit_stops_the_offer()
         {
-            service.UnlockBoostersFor(16);
-            service.RecordLoss(16); service.RecordLoss(16);
-            store.Fail = true;
-            Assert.That(service.TryMarkRestartBoosterOffered(16), Is.False);
-            Assert.That(service.CanOfferRestartBooster(16), Is.True);
+            service.UnlockBoostersFor(removeLevel);
+            while (service.Boosters(Booster.Remove) > 0) service.TryUseBooster(Booster.Remove);
+            for (int i = 0; i < new EconomyTuning().RetryBoosterMaxPerDay; i++) Assert.That(service.UseRetryBooster(), Is.True);
+            Assert.That(service.CanOfferRetryBooster(removeLevel), Is.False);
         }
-        [Test] public void Undo_unlock_alone_does_not_allow_an_add_container_offer()
+
+        [Test] public void The_free_Remove_never_enters_the_inventory()
         {
-            service.UnlockBoostersFor(5);
-            service.RecordLoss(5); service.RecordLoss(5);
-            Assert.That(service.IsUnlocked(Booster.Undo), Is.True);
-            Assert.That(service.CanOfferRestartBooster(5), Is.False);
-        }
-        [Test] public void Reward_is_exactly_one_magnet_regardless_of_normal_ad_amount()
-        {
-            service = new LevelProgressService(store, new TestWallet(), new EconomyTuning { RemoveAdAmount = 9 }, new TestFacts());
-            Assert.That(service.GrantRestartBoosterFromAd(), Is.True);
-            Assert.That(service.Boosters(Booster.Remove), Is.EqualTo(1));
+            Assert.That(service.UseRetryBooster(), Is.True);
+            Assert.That(service.Boosters(Booster.Remove), Is.Zero);
             Assert.That(service.Boosters(Booster.Undo), Is.Zero);
             Assert.That(service.Boosters(Booster.Shuffle), Is.Zero);
         }
-        [Test] public void Failed_reward_save_does_not_grant_a_magnet()
+
+        [Test] public void A_failed_save_counts_nothing_and_gives_no_free_Remove()
         {
             store.Fail = true;
-            Assert.That(service.GrantRestartBoosterFromAd(), Is.False);
-            Assert.That(service.Boosters(Booster.Remove), Is.Zero);
-        }    }
+            Assert.That(service.UseRetryBooster(), Is.False);
+            store.Fail = false;
+            Assert.That(service.RetryBoostersLeft(default), Is.EqualTo(new EconomyTuning().RetryBoosterMaxPerDay));
+        }
+    }
 }
