@@ -1,0 +1,90 @@
+duck.png
+size: 1344,1008
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+pma: false
+body
+  rotate: false
+  xy: 4,4
+  size: 306,302
+  orig: 306,302
+  offset: 0,0
+  index: -1
+head
+  rotate: false
+  xy: 340,4
+  size: 322,290
+  orig: 322,290
+  offset: 0,0
+  index: -1
+goggles
+  rotate: false
+  xy: 676,4
+  size: 321,201
+  orig: 321,201
+  offset: 0,0
+  index: -1
+beak
+  rotate: false
+  xy: 1012,4
+  size: 261,200
+  orig: 261,200
+  offset: 0,0
+  index: -1
+eye-open-left
+  rotate: false
+  xy: 4,340
+  size: 211,213
+  orig: 211,213
+  offset: 0,0
+  index: -1
+eye-open-right
+  rotate: false
+  xy: 340,340
+  size: 211,213
+  orig: 211,213
+  offset: 0,0
+  index: -1
+eye-closed-left
+  rotate: false
+  xy: 676,340
+  size: 217,96
+  orig: 217,96
+  offset: 0,0
+  index: -1
+eye-closed-right
+  rotate: false
+  xy: 1012,340
+  size: 216,96
+  orig: 216,96
+  offset: 0,0
+  index: -1
+wing-left
+  rotate: false
+  xy: 4,676
+  size: 251,223
+  orig: 251,223
+  offset: 0,0
+  index: -1
+wing-right
+  rotate: false
+  xy: 340,676
+  size: 253,224
+  orig: 253,224
+  offset: 0,0
+  index: -1
+foot-left
+  rotate: false
+  xy: 676,676
+  size: 255,154
+  orig: 255,154
+  offset: 0,0
+  index: -1
+foot-right
+  rotate: false
+  xy: 1012,676
+  size: 253,154
+  orig: 253,154
+  offset: 0,0
+  index: -1

@@ -76,6 +76,16 @@ namespace Game.Views
         [SerializeField] private GameObject _houseModel;
         [SerializeField] private float _modelCellSize = 1.15f;
         [SerializeField] private float _characterScale = 100f;
+        [Header("2D duck prototype")]
+        [SerializeField] private Spine.Unity.SkeletonDataAsset _duckSpine;
+        [SerializeField] private int _duckSpineColorId = 6;
+        [Tooltip("Optional duck art indexed by squad colour; empty entries retain their authored character.")]
+        [SerializeField] private Spine.Unity.SkeletonDataAsset[] _duckVariants;
+        [Tooltip("Neutral duck with tintable body slots for the remaining squad colours.")]
+        [SerializeField] private Spine.Unity.SkeletonDataAsset _duckPaletteBase;
+        [SerializeField] private float _duckSpineScale = 0.42f;
+        [Tooltip("Camera-facing depth offset in board units so the 2D feet clear the tray floor.")]
+        [SerializeField] private float _duckSpineDepth = 16f;
 
         [Header("Locked Container (ice)")]
         [Tooltip("Transparent URP Lit, white; the ice block and its shards are tinted through a property block.")]
@@ -601,6 +611,7 @@ namespace Game.Views
             BuddyView b = go.AddComponent<BuddyView>();
             b.Build(_buddy, _lit);
             b.SetModel(_look.BuddyModel(colorId), _look.HiddenBuddyModel, _characterScale);
+            ApplyDuckArt(b, colorId);
             b.Bind(id);
             b.SetTint(hidden ? _look.HiddenBuddy : _look.SquadColor(colorId), animate: false);
             b.SetHidden(hidden);
@@ -616,8 +627,19 @@ namespace Game.Views
         {
             if (!_buddies.TryGetValue(id, out BuddyView b)) return;
             b.SetModel(_look.BuddyModel(colorId), _look.HiddenBuddyModel, _characterScale);
+            ApplyDuckArt(b, colorId);
             b.SetHidden(false);
             b.SetTint(_look.SquadColor(colorId), animate: true);
+        }
+
+        private void ApplyDuckArt(BuddyView buddy, int colorId)
+        {
+            var data = _duckVariants != null && colorId >= 0 && colorId < _duckVariants.Length
+                ? _duckVariants[colorId] : null;
+            if (data == null && colorId == _duckSpineColorId) data = _duckSpine;
+            if (data != null) buddy.SetSpine(data, _duckSpineScale, _duckSpineDepth);
+            else if (_duckPaletteBase != null)
+                buddy.SetSpine(_duckPaletteBase, _duckSpineScale, _duckSpineDepth, _look.SquadColor(colorId));
         }
 
         public void SetBuddyAwake(int id, bool awake)

@@ -1,0 +1,190 @@
+{
+  "frames": 16,
+  "animations": 4,
+  "frameSize": [
+    320,
+    320
+  ],
+  "strongAlphaClipping": false,
+  "pixelArtRescaled": false,
+  "registeredFrames": [
+    {
+      "frame": "blue-duck-idle-00",
+      "strongAlphaBounds": [
+        62,
+        48,
+        257,
+        282
+      ],
+      "centerX": 159.5,
+      "footY": 282
+    },
+    {
+      "frame": "blue-duck-idle-01",
+      "strongAlphaBounds": [
+        62,
+        44,
+        257,
+        282
+      ],
+      "centerX": 159.5,
+      "footY": 282
+    },
+    {
+      "frame": "blue-duck-idle-02",
+      "strongAlphaBounds": [
+        62,
+        35,
+        258,
+        282
+      ],
+      "centerX": 160.0,
+      "footY": 282
+    },
+    {
+      "frame": "blue-duck-idle-03",
+      "strongAlphaBounds": [
+        63,
+        49,
+        258,
+        282
+      ],
+      "centerX": 160.5,
+      "footY": 282
+    },
+    {
+      "frame": "blue-duck-blink-00",
+      "strongAlphaBounds": [
+        62,
+        49,
+        257,
+        282
+      ],
+      "centerX": 159.5,
+      "footY": 282
+    },
+    {
+      "frame": "blue-duck-blink-01",
+      "strongAlphaBounds": [
+        62,
+        49,
+        257,
+        282
+      ],
+      "centerX": 159.5,
+      "footY": 282
+    },
+    {
+      "frame": "blue-duck-blink-02",
+      "strongAlphaBounds": [
+        62,
+        48,
+        257,
+        282
+      ],
+      "centerX": 159.5,
+      "footY": 282
+    },
+    {
+      "frame": "blue-duck-blink-03",
+      "strongAlphaBounds": [
+        63,
+        49,
+        258,
+        282
+      ],
+      "centerX": 160.5,
+      "footY": 282
+    },
+    {
+      "frame": "blue-duck-waddle-00",
+      "strongAlphaBounds": [
+        55,
+        44,
+        265,
+        282
+      ],
+      "centerX": 160.0,
+      "footY": 282
+    },
+    {
+      "frame": "blue-duck-waddle-01",
+      "strongAlphaBounds": [
+        62,
+        49,
+        257,
+        282
+      ],
+      "centerX": 159.5,
+      "footY": 282
+    },
+    {
+      "frame": "blue-duck-waddle-02",
+      "strongAlphaBounds": [
+        56,
+        44,
+        264,
+        282
+      ],
+      "centerX": 160.0,
+      "footY": 282
+    },
+    {
+      "frame": "blue-duck-waddle-03",
+      "strongAlphaBounds": [
+        63,
+        49,
+        258,
+        282
+      ],
+      "centerX": 160.5,
+      "footY": 282
+    },
+    {
+      "frame": "blue-duck-celebrate-00",
+      "strongAlphaBounds": [
+        60,
+        73,
+        260,
+        282
+      ],
+      "centerX": 160.0,
+      "footY": 282
+    },
+    {
+      "frame": "blue-duck-celebrate-01",
+      "strongAlphaBounds": [
+        55,
+        44,
+        265,
+        282
+      ],
+      "centerX": 160.0,
+      "footY": 282
+    },
+    {
+      "frame": "blue-duck-celebrate-02",
+      "strongAlphaBounds": [
+        52,
+        16,
+        268,
+        250
+      ],
+      "centerX": 160.0,
+      "footY": 250
+    },
+    {
+      "frame": "blue-duck-celebrate-03",
+      "strongAlphaBounds": [
+        56,
+        49,
+        263,
+        282
+      ],
+      "centerX": 159.5,
+      "footY": 282
+    }
+  ],
+  "status": "asset-preview-ready; not installed into gameplay",
+  "generator": "built-in image_gen"
+}

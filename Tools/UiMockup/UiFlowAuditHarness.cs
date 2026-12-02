@@ -105,6 +105,15 @@ public static class UiFlowAuditHarness
         var current=Current();var scenes=(ISceneService)current.GetType().GetField("_scenes",Flags).GetValue(current);
         scenes.LoadAsync(SceneKeys.Main,new MainParam(ColdBoot:true),SceneTransition.Replace).Forget();return "Cold Home route requested with memory-only progress";
     }
+    public static string LoadLevel(string value)
+    {
+        Attach();int level=int.Parse(value);if(level!=20)throw new Exception("Only the named duck preview level 20 is permitted");
+        Memory.Progress.CurrentLevel=level;
+        Memory.Progress.HighestCleared=Math.Max(Memory.Progress.HighestCleared,level-1);
+        var current=Current();var scenes=(ISceneService)current.GetType().GetField("_scenes",Flags).GetValue(current);
+        scenes.LoadAsync(SceneKeys.Gameplay,new GameplayParam(level),SceneTransition.Replace).Forget();
+        return "Loaded named duck preview level 20 with memory-only progress";
+    }
     public static string Invoke(string method)
     {
         Attach();var game=Current() as GameplayScreen;if(game==null)throw new Exception("Gameplay required");
