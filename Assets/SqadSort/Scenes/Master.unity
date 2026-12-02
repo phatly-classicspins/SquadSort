@@ -1252,6 +1252,7 @@ MonoBehaviour:
   _overlayHost: {fileID: 1555262859}
   _gameInstallers:
   - {fileID: 11400000, guid: 10c01cfe09005044b91adbecbfb68acf, type: 2}
+  - {fileID: 11400000, guid: 9d2142d88dc966e42aacc066e9aa68d0, type: 2}
 --- !u!4 &1493026075
 Transform:
   m_ObjectHideFlags: 0

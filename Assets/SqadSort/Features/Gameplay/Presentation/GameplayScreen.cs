@@ -546,12 +546,14 @@ namespace Game.Presentation
                 ui = instance.GetComponent<LevelUpUI>();
                 ui.Init(null);
                 FeatureMilestoneProgress feature = null;
+                bool nextIsBooster = false;
                 if (_tuning.FeatureProgress(_level, _levels.Count, out int current, out int total, out var booster, out var element))
                 {
                     var icon = booster.HasValue
                         ? ui.FeatureBoosterIcon(MoneySortUiValue.Booster((int)booster.Value))
                         : ui.FeatureIcon((int)element.Value);
                     feature = new FeatureMilestoneProgress(current, total, icon, string.Empty);
+                    nextIsBooster = booster.HasValue;
                 }
 
                 ui.SetData(next, -1, null, (Action)(() => FlyThen(false, reward, WinChoice.Next, 0)), feature,
@@ -560,7 +562,8 @@ namespace Game.Presentation
                 ui.SetLabel("_coinRewardText", _loc.Get(LocKeys.HudCoins, reward));
                 walletShown = Math.Max(0, _progress.Coins - Math.Max(0, reward));   // the reward is saved; it flies in on Next / Bonus
                 ui.SetLabel("Wallet", _loc.Get(LocKeys.HudCoins, walletShown));
-                ui.SetLabel("FeatureTitle", _loc.Get(LocKeys.WinNewFeature));
+                // the bar counts to the next unlock, booster or element (Squad Sort GDD §1.3): name which it is
+                ui.SetLabel("FeatureTitle", _loc.Get(nextIsBooster ? LocKeys.WinNewBooster : LocKeys.WinNewFeature));
                 var bonusButton = ui.Control("_rewardedCoinButton");
                 bonusButton.gameObject.SetActive(needle != null);
                 ui.SetExternalBonus(needle != null ? segments.Select(m => _loc.Get(LocKeys.WinSegment, m)).ToArray() : null,

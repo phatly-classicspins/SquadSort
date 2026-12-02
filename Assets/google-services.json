@@ -1,21 +1,21 @@
 {
   "project_info": {
-    "project_number": "000000000000",
-    "project_id": "sqadsort-placeholder",
-    "storage_bucket": "sqadsort-placeholder.appspot.com"
+    "project_number": "398941623965",
+    "project_id": "squad-sort",
+    "storage_bucket": "squad-sort.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:000000000000:android:0000000000000000",
+        "mobilesdk_app_id": "1:398941623965:android:2fd0316312c57969342674",
         "android_client_info": {
-          "package_name": "com.UnityTechnologies.com.unity.template.urpblank"
+          "package_name": "com.brainbucks.squad.sort"
         }
       },
       "oauth_client": [],
       "api_key": [
         {
-          "current_key": "TODO_SQADSORT_FIREBASE_ANDROID_API_KEY"
+          "current_key": "AIzaSyCWHp_JO0e2QCFiXpBt98hZspW7OkMPyso"
         }
       ],
       "services": {

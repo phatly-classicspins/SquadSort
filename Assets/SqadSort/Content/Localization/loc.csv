@@ -172,6 +172,7 @@ goldbrick.get,Get Reward,Get Reward
 goldbrick.timer,{0}:{1:00},{0}:{1:00}
 win.reward_label,Reward,Reward
 win.new_feature,Next Element,Next Element
+win.new_booster,Next Booster,Next Booster
 win.segment,x{0},x{0}
 restart_booster.title,Need a help?,Need a help?
 restart_booster.body,"Retry the level

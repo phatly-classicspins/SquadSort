@@ -56,7 +56,7 @@ namespace SqadSort.SkuHeadlessTests.Meta
         [TestCase(1)]   // tutorial level
         [TestCase(3)]   // below skip_level_unlock_level (5)
         [TestCase(5)]   // Undo is introduced
-        [TestCase(8)]   // Hidden is introduced
+        [TestCase(10)]  // Hidden is introduced
         [TestCase(20)]  // House is introduced
         public void Not_on_tutorial_locked_or_intro_levels(int level)
         {
