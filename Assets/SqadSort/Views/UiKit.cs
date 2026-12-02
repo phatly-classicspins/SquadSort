@@ -157,6 +157,8 @@ namespace Game.Views
         public string Price;
         /// <summary>Highlighted: the tile being used (pick mode) or just unlocked.</summary>
         public bool Active;
+        /// <summary>Greyed out and not pressable: nothing to use it on right now (Undo before the first move).</summary>
+        public bool Dimmed;
     }
 
     /// <summary>The sprites the booster bar draws with (wired by <c>CardSlot/Content/Build</c>).</summary>

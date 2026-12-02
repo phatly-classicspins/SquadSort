@@ -56,6 +56,10 @@ namespace Game.Domain
         public IReadOnlyList<Tube> Tubes => _tubes;
         public IReadOnlyList<PlazaCell> Plaza => _plaza;
         public bool CanAddSpareTube => _spareMouth.HasValue && !_tubes.Exists(t => t.IsSpare);
+        /// <summary>Where the spare tube would stand (mouth cell), while it can still be added; null otherwise.</summary>
+        public GridPos? SpareMouth => CanAddSpareTube ? _spareMouth : null;
+        /// <summary>The spare tube's direction, from its mouth toward the closed end.</summary>
+        public TubeDirection SpareDirection => _spareDirection;
         public int PlazaFree => _plaza.FindAll(c => c.IsFree).Count;
 
         // ------------------------------------------------------------------ actions
@@ -682,21 +686,23 @@ namespace Game.Domain
             RevealTops(revealed);
 
             if (BuddiesRemaining() == 0) State = BoardState.Won;
-            else if (_outOfSpaceOnFullPlaza && PlazaFree == 0 && !HasTubeMove()) State = BoardState.OutOfSpace;
+            else if (_outOfSpaceOnFullPlaza && !HasTubeMove()) State = BoardState.OutOfSpace;
 
             return new MoveResult(moves, cleared, opened, revealed, State, iced, blocked);
         }
 
         /// <summary>
-        /// Out of Space needs both a full plaza AND no move left (Squad Sort GDD §1.1). With the floor full, containers cannot
-        /// pass groups to each other (§1.2 — there is no free tile to walk through), so the only move left is a floor buddy
-        /// walking into a container that accepts its colour.
+        /// The board is stuck when no move is left (Squad Sort GDD §1.1, §1.4 fail-safe). While the floor has a free tile, any
+        /// open container with a front group can always send it out. With the floor full, containers cannot pass groups to
+        /// each other (§1.2 — there is no free tile to walk through), so the only move left is a floor buddy walking into a
+        /// container that accepts its colour. A free floor can still be stuck: every container left is closed, frozen or
+        /// empty and none takes what stands on the floor.
         /// </summary>
         private bool HasTubeMove()
         {
             if (PlazaFree > 0)
                 foreach (Tube t in _tubes)
-                    if (t.IsActive && t.TopRunLength() > 0 && FindTubeFor(t.Top.Color, t) != null)
+                    if (t.IsActive && t.TopRunLength() > 0)
                         return true;
             foreach (PlazaCell c in _plaza)
                 if (!c.IsFree && FindTubeFor(c.Occupant.Color, null) != null)

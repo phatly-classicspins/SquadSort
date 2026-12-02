@@ -572,6 +572,9 @@ namespace Game.Views
         /// <summary>Mark the booster armed (its tile pulses) or not.</summary>
         public void SetBoosterActive(MoneySortBoosterType type, bool active) => GetBoosterButton(type)?.SetActive(active);
 
+        /// <summary>Grey the booster out (nothing to use it on yet) or bring it back.</summary>
+        public void SetBoosterDimmed(MoneySortBoosterType type, bool dimmed) => GetBoosterButton(type)?.SetDimmed(dimmed);
+
         private BoosterButtonUI GetBoosterButton(MoneySortBoosterType type)
         {
             if (_boosterButtons == null)

@@ -179,13 +179,27 @@ namespace Game.Application
 
         /// <summary>The win bonus after a completed rewarded ad: the extra (N − 1) × reward, N = the multiplier the needle stopped on
         /// (D-076), or <see cref="EconomyTuning.WinAdMultiplier"/> when none is given. False if saving failed.</summary>
-        public bool GrantWinBonus(int reward, int multiplier = 0)
+        public bool GrantWinBonus(int reward, int multiplier = 0, DateTimeOffset now = default)
         {
             int n = multiplier >= 1 ? multiplier : _tuning.WinAdMultiplier;
             long extra = (long)Math.Max(0, reward) * Math.Max(0, n - 1);
-            if (!Transact(_ => { }, extra)) return false;
+            int day = Day(now);
+            if (!Transact(p =>
+            {
+                p.WinBonusesToday = (p.WinBonusDay == day ? p.WinBonusesToday : 0) + 1;
+                p.WinBonusDay = day;
+            }, extra)) return false;
             _facts.Earned(TrackingNames.Coins, extra, TrackingNames.FreeCoins);
             return true;
+        }
+
+        /// <summary>Win bonus ads still allowed today (<c>level_win_ad_max_per_day</c>, local date, Squad Sort GDD §1.3). At 0 the
+        /// win screen hides the gauge and the Bonus button.</summary>
+        public int WinBonusesLeft(DateTimeOffset now)
+        {
+            var p = _store.Progress;
+            int used = p.WinBonusDay == Day(now) ? p.WinBonusesToday : 0;
+            return Math.Max(0, _tuning.WinBonusMaxAdsPerDay - used);
         }
 
         /// <summary>Spend coins on <paramref name="placement"/> (D-061, e.g. <see cref="TrackingNames.Revive"/>). False — and

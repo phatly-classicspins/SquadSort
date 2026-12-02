@@ -146,6 +146,8 @@ namespace Game.Presentation
             _presenter.EntryBlocked += OnEntryBlocked;
             _presenter.ShufflePickEnded += OnShuffleDone;
             _presenter.RemovePickEnded += OnRemoveDone;
+            _presenter.RvSlotTapped += OnRvSlotTapped;
+            _presenter.RvSlotOffered = true;   // Squad Sort GDD §1.3: every level with a spare slot offers it
 
             // CardSlot's HUD: the Money Sort GameplayUI on the Ui layer
             _hudPrefab = await _assets.LoadAsync(AssetKeys.Gameplay.GameplayHud, ct);
@@ -195,6 +197,7 @@ namespace Game.Presentation
                 _presenter.EntryBlocked -= OnEntryBlocked;
                 _presenter.ShufflePickEnded -= OnShuffleDone;
                 _presenter.RemovePickEnded -= OnRemoveDone;
+                _presenter.RvSlotTapped -= OnRvSlotTapped;
                 _presenter.Dispose();
             }
 
@@ -318,6 +321,23 @@ namespace Game.Presentation
             }
         }
 
+        // ------------------------------------------------------------------ RV Slot (Squad Sort GDD §1.3)
+
+        // one more empty container for a rewarded ad, at the level's spare position; at most one per attempt (the level has one
+        // spare slot). An ad that fails or is closed early adds nothing
+        private void OnRvSlotTapped() => Guard(async () =>
+        {
+            if (_session == null || !_session.Board.CanAddSpareTube) return;
+            if (_session.Board.State != BoardState.Playing) return;
+            if (_ftueOn || _boosterGuideStep != BoosterGuideStep.None) return;   // a guide takes only the tap it points at
+            HideElementTutorial();
+            if (!await Rewarded(AdPlacements.RewardedRvSlot, TrackingNames.RvSlotPlay, Reward("container", 1))) return;
+            if (_session == null || _session.AddSpareTube() < 0) return;
+            _log.Info($"[GameplayScreen] RV Slot: one more container on level {_level}.");
+            _presenter.Show(_session);
+            Draw();
+        });
+
         // ------------------------------------------------------------------ HUD (CardSlot's Draw / Tiles / ShowLives)
 
         private void Draw()
@@ -359,11 +379,15 @@ namespace Game.Presentation
                     Badge = open && n > 0 ? _loc.Get(LocKeys.BoosterCount, n) : null,
                     Price = open && n == 0 ? _loc.Get(LocKeys.BoosterPrice, _tuning.Price(id)) : null,
                     Active = (id == Booster.Shuffle && _presenter.IsShufflePicking) || (id == Booster.Remove && _presenter.IsRemovePicking),
+                    Dimmed = UndoDimmed(id),
                 };
             }
 
             return tiles;
         }
+
+        // Squad Sort GDD §1.5: Undo is greyed out while there is no move to take back (at the start of a level)
+        private bool UndoDimmed(Booster id) => id == Booster.Undo && _progress.IsUnlocked(id) && !_session.HasMoveToUndo;
 
         // CardSlot's texts, as they are: Undo sits in the Hand tile, Add Container in the Magnet (Remove) tile
         private static LocKey BoosterName(Booster id) =>
@@ -436,7 +460,8 @@ namespace Game.Presentation
             int destination = win.Saved ? win.NextLevel : _level;
             bool nextHard = _levels.GetLevel(Math.Min(Math.Max(1, destination), _levels.Count)).Difficulty != LevelDifficulty.Normal;
             var segments = _tuning.WinBonusSegments();
-            bool bonus = win.Reward > 0 && skipped == null;   // Squad Sort GDD §7.4: a skip pays the level coins, never the bonus
+            // Squad Sort GDD §7.4: a skip pays the level coins, never the bonus; §1.3: past today's ad limit the gauge and button hide
+            bool bonus = win.Reward > 0 && skipped == null && _progress.WinBonusesLeft(_clock.UtcNow) > 0;
             bool adReady = bonus && await AdReady(AdPlacements.RewardedWinDouble);
             var next = win.Final ? _loc.Get(LocKeys.WinPlayAgain) : _loc.Get(LocKeys.WinNext);
 
@@ -444,7 +469,7 @@ namespace Game.Presentation
             {
                 long extra = (long)win.Reward * Math.Max(0, multiplier - 1);
                 if (!await Rewarded(AdPlacements.RewardedWinDouble, TrackingNames.FreeCoins, Reward(TrackingNames.Coins, extra))) return false;
-                _progress.GrantWinBonus(win.Reward, multiplier);
+                _progress.GrantWinBonus(win.Reward, multiplier, _clock.UtcNow);
                 return true;
             }
 
@@ -648,14 +673,9 @@ namespace Game.Presentation
                     DelayType.UnscaledDeltaTime, cancellationToken: token).SuppressCancellationThrow()) return;
                 if (!await payBonus(multiplier))
                 {
-                    // ad cancelled or failed: back to the swinging needle
+                    // Squad Sort GDD §1.3: an ad closed early or failed pays the base reward only, and the level moves on
                     if (token.IsCancellationRequested) return;
-                    adReady = await AdReady(AdPlacements.RewardedWinDouble);
-                    needle.Resume();
-                    ui.SetExternalBonusInteractable(true);
-                    ui.SetExternalBonusEnabled(adReady);
-                    picked = false;
-                    Swing().Forget();
+                    FlyThen(true, reward, WinChoice.Next, 0);
                     return;
                 }
 
@@ -970,6 +990,7 @@ namespace Game.Presentation
             if (_busy || _session.Board.State != BoardState.Playing) return;
             var id = (Booster)index;
             if (!_progress.IsUnlocked(id)) return;                                         // a locked tile does nothing
+            if (UndoDimmed(id)) return;                                                    // nothing to undo yet: no buy dialog either
             HideElementTutorial();
             if (Owned(id) == 0) { Guard(() => Buy(id)); return; }
             bool guided = _boosterGuideStep == BoosterGuideStep.Booster;

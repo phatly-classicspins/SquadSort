@@ -20,6 +20,7 @@ namespace Game.Application
         public double WinBonusArcDegrees = 84;
         public double WinBonusSwingsPerSecond = 0.8;
         public double WinBonusAdDelaySeconds = 1;
+        public int WinBonusMaxAdsPerDay = 10;   // level_win_ad_max_per_day — Squad Sort GDD §1.3: past it the gauge and Bonus button hide
         public int RevivePrice = 900;           // CR-013: revive_base_cost, coins for the first revive of an attempt …
         public double RevivePriceGrowth = 1.0;  // … × this for each further one (revive_cost_growth; 1 = same price)
         public int ReviveRemoves = 1;           // Squad Sort GDD §1.3: free Removes a revive uses (R-22 was 2 poles)
@@ -157,6 +158,7 @@ namespace Game.Application
             ReviveMaxPerAttempt = Math.Max(0, ReviveMaxPerAttempt);
             ReviveMaxAdsPerAttempt = Math.Max(0, ReviveMaxAdsPerAttempt);
             RetryBoosterMaxPerDay = Math.Max(0, RetryBoosterMaxPerDay);
+            WinBonusMaxAdsPerDay = Math.Max(0, WinBonusMaxAdsPerDay);
             LevelLoopLastLevel = Math.Max(1, LevelLoopLastLevel);
             LevelLoopStartLevel = Math.Max(1, LevelLoopStartLevel);
             RvSlotAmount = Math.Max(0, RvSlotAmount);

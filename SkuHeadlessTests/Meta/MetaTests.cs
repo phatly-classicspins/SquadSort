@@ -151,6 +151,20 @@ namespace SqadSort.SkuHeadlessTests.Meta
         }
 
         [Test]
+        public void The_win_bonus_counts_against_a_daily_ad_limit()
+        {
+            var now = new DateTimeOffset(2026, 12, 2, 12, 0, 0, TimeSpan.Zero);
+            int max = new EconomyTuning().WinBonusMaxAdsPerDay;
+            Assert.That(svc.WinBonusesLeft(now), Is.EqualTo(max));
+
+            var w = svc.CompleteLevel(1);
+            Assert.That(svc.GrantWinBonus(w.Reward, 3, now), Is.True);
+            Assert.That(svc.GrantWinBonus(w.Reward, 2, now), Is.True);
+            Assert.That(svc.WinBonusesLeft(now), Is.EqualTo(max - 2));
+            Assert.That(svc.WinBonusesLeft(now.AddDays(1)), Is.EqualTo(max), "a new day starts the count again");
+        }
+
+        [Test]
         public void G18_a_failed_save_takes_the_win_reward_back()
         {
             store.Fail = true;
