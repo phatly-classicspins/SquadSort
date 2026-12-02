@@ -31,6 +31,13 @@
           "description": "SqadSort config key level_win_ad_multipliers (D-076: win bonus needle segments, left to right)",
           "valueType": "STRING"
         },
+        "level_win_ad_max_per_day": {
+          "defaultValue": {
+            "value": "10"
+          },
+          "description": "SqadSort config key level_win_ad_max_per_day (Squad Sort GDD 1.3: win bonus ads a day; past it the gauge hides)",
+          "valueType": "NUMBER"
+        },
         "level_win_needle_arc": {
           "defaultValue": {
             "value": "84"

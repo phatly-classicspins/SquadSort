@@ -77,6 +77,7 @@
     {"id": "ReviveMaxAdsPerAttempt", "type": "int", "value": "revive_max_ads_per_attempt", "order": 90},
     {"id": "RetryBoosterMaxPerDay", "type": "int", "value": "retry_booster_max_per_day", "order": 91},
     {"id": "LevelLoopLastLevel", "type": "int", "value": "level_loop_last_level", "order": 92},
-    {"id": "LevelLoopStartLevel", "type": "int", "value": "level_loop_start_level", "order": 93}
+    {"id": "LevelLoopStartLevel", "type": "int", "value": "level_loop_start_level", "order": 93},
+    {"id": "WinBonusMaxAdsPerDay", "type": "int", "value": "level_win_ad_max_per_day", "order": 94}
   ]
 }

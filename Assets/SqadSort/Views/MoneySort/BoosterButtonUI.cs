@@ -27,8 +27,13 @@ namespace Game.Views
         [SerializeField] private float _activePulse = 0.08f;
         [SerializeField] private float _activeRate = 2.2f;
 
+        [Tooltip("Opacity of the whole tile while it is dimmed (Undo before the first move).")]
+        [SerializeField, Range(0f, 1f)] private float _dimmedAlpha = 0.45f;
+
         private bool _active;
         private float _activeTime;
+        private bool _unlocked = true, _dimmed;
+        private CanvasGroup _group;
 
         public MoneySortBoosterType Type => _boosterType;
 
@@ -50,6 +55,22 @@ namespace Game.Views
             float k = 0.5f - 0.5f * Mathf.Cos(_activeTime * _activeRate * Mathf.PI * 2f);
             PulseTarget.localScale = Vector3.one * (1f + _activePulse * k);
         }
+        /// <summary>Dimmed: greyed out and not pressable until there is something to use it on.</summary>
+        public void SetDimmed(bool dimmed)
+        {
+            _dimmed = dimmed;
+            ApplyDimmed();
+        }
+
+        private void ApplyDimmed()
+        {
+            var target = PulseTarget.gameObject;
+            if (_group == null && !_dimmed) return;
+            if (_group == null && !target.TryGetComponent(out _group)) _group = target.AddComponent<CanvasGroup>();
+            _group.alpha = _dimmed ? _dimmedAlpha : 1f;
+            if (_button != null) _button.interactable = _unlocked && !_dimmed;
+        }
+
         public Sprite Icon => _icon != null ? _icon.sprite : _button?.image?.sprite;
         public RectTransform RectTransform => _button != null ? _button.transform as RectTransform : transform as RectTransform;
 
@@ -67,7 +88,8 @@ namespace Game.Views
             count = Mathf.Max(0, count);
             if (_unlockedContent != null) _unlockedContent.SetActive(unlocked);
             if (_lockedContent != null) _lockedContent.SetActive(!unlocked);
-            if (_button != null) _button.interactable = unlocked;
+            _unlocked = unlocked;
+            if (_button != null) _button.interactable = unlocked && !_dimmed;
 
             if (_countText != null)
             {

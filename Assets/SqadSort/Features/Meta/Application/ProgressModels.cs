@@ -63,6 +63,8 @@ namespace Game.Application
         public int SkipFailLevel, SkipFailCount, SkipDay, SkipsToday;
         public int RestartBoosterOfferedLevel;   // unused since Retry with Booster follows Squad Sort GDD §7.4; kept for old saves
         public int RetryBoosterDay, RetryBoostersToday;
+        /// <summary>Win bonus ads watched on <see cref="WinBonusDay"/> (local date as yyyymmdd; another day ⇒ none yet).</summary>
+        public int WinBonusDay, WinBonusesToday;
         /// <summary>D-067 Shop (features/shop.md): one-time packs bought (ids of <c>ShopCatalog</c>), unlimited lives until (Unix seconds
         /// UTC, 0 = none), and when the Starter Pack window opened (0 = not yet).</summary>
         public List<string> PacksBought = new List<string>();
@@ -93,6 +95,7 @@ namespace Game.Application
             AnalyticsUserId = AnalyticsUserId, AnalyticsInstallDayUtc = AnalyticsInstallDayUtc,
             RestartBoosterOfferedLevel = RestartBoosterOfferedLevel,
             RetryBoosterDay = RetryBoosterDay, RetryBoostersToday = RetryBoostersToday,
+            WinBonusDay = WinBonusDay, WinBonusesToday = WinBonusesToday,
             SkipFailLevel = SkipFailLevel, SkipFailCount = SkipFailCount, SkipDay = SkipDay, SkipsToday = SkipsToday,
             PacksBought = new List<string>(PacksBought), UnlimitedLivesUntilUtc = UnlimitedLivesUntilUtc, StarterOfferFromUtc = StarterOfferFromUtc,
             RemoveAdsPopupShown = RemoveAdsPopupShown, RemoveAdsInterstitials = RemoveAdsInterstitials, RemoveAdsShownInDay = RemoveAdsShownInDay,
@@ -116,6 +119,7 @@ namespace Game.Application
             AnalyticsUserId = o.AnalyticsUserId; AnalyticsInstallDayUtc = o.AnalyticsInstallDayUtc;
             RestartBoosterOfferedLevel = o.RestartBoosterOfferedLevel;
             RetryBoosterDay = o.RetryBoosterDay; RetryBoostersToday = o.RetryBoostersToday;
+            WinBonusDay = o.WinBonusDay; WinBonusesToday = o.WinBonusesToday;
             SkipFailLevel = o.SkipFailLevel; SkipFailCount = o.SkipFailCount; SkipDay = o.SkipDay; SkipsToday = o.SkipsToday;
             PacksBought = new List<string>(o.PacksBought); UnlimitedLivesUntilUtc = o.UnlimitedLivesUntilUtc; StarterOfferFromUtc = o.StarterOfferFromUtc;
             RemoveAdsPopupShown = o.RemoveAdsPopupShown; RemoveAdsInterstitials = o.RemoveAdsInterstitials; RemoveAdsShownInDay = o.RemoveAdsShownInDay;

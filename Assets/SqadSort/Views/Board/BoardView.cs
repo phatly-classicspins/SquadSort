@@ -111,6 +111,16 @@ namespace Game.Views
         [Tooltip("How long one flash of the sign lasts when a group of its colour is kept out, seconds.")]
         [SerializeField] private float _signFlash = 0.18f;
 
+        [Header("RV Slot (Squad Sort GDD 1.3)")]
+        [Tooltip("The empty spare-container slot a rewarded ad opens: a pale, low tray at the level's spare position.")]
+        [SerializeField] private Color _rvSlotFloor = new Color(0.98f, 0.94f, 0.86f, 1f);
+        [SerializeField] private Color _rvSlotRail = new Color(0.86f, 0.78f, 0.66f, 1f);
+        [SerializeField] private Color _rvBadgeColor = new Color(0.27f, 0.70f, 0.24f, 1f);
+        [SerializeField] private Color _rvBadgeRim = new Color(1f, 1f, 1f, 1f);
+        [SerializeField] private float _rvBadgeSize = 104f;
+        [Tooltip("The badge breathes by this much so the free slot reads as something to tap.")]
+        [SerializeField] private float _rvBadgePulse = 0.08f;
+
         [Header("Fit (world units)")]
         [SerializeField] private float _marginSide;
         [SerializeField] private float _marginTop;
@@ -139,6 +149,12 @@ namespace Game.Views
         /// <summary>Raised with the grid cell when the player taps a plaza tile.</summary>
         public event Action<Vector2Int> CellTapped;
 
+        /// <summary>Raised when the player taps the RV Slot (the empty spare-container slot).</summary>
+        public event Action RvSlotTapped;
+
+        private Transform _rvSlot;
+        private MotionHandle _rvPulse;
+
         private void Awake()
         {
             _content.localRotation = Quaternion.Euler(-(90f - _tiltDegrees), 0f, 0f);
@@ -157,6 +173,7 @@ namespace Game.Views
         public void Clear()
         {
             _flash.TryCancel();
+            HideRvSlot();
             foreach (GameObject p in _plazaPieces) Destroy(p);
             if (_rims != null) Destroy(_rims.gameObject);
             _rims = null;
@@ -583,6 +600,95 @@ namespace Game.Views
             return null;
         }
 
+        // ------------------------------------------------------------------ RV Slot (Squad Sort GDD 1.3)
+
+        /// <summary>
+        /// Draw the empty slot where a rewarded ad adds one container: a pale, low tray at the spare position with a green
+        /// play badge that breathes. Its cells count toward the board's footprint, so the board does not move when the
+        /// container arrives. Tapping it raises <see cref="RvSlotTapped"/>.
+        /// </summary>
+        public void ShowRvSlot(Vector2Int mouth, Vector2Int towardClosed, int capacity)
+        {
+            HideRvSlot();
+            var root = new GameObject("RV Slot").transform;
+            root.gameObject.layer = gameObject.layer;
+            root.SetParent(_content, false);
+
+            Vector2Int closed = mouth + towardClosed * (capacity - 1);
+            Vector3 a = CellToLocal(mouth);
+            Vector3 b = CellToLocal(closed);
+            root.localPosition = (a + b) * 0.5f;
+            bool alongX = towardClosed.x != 0;
+            float length = (capacity - 1) * _pitch + _pitch + 2f * _trayPad;
+            float width = _pitch + 2f * _trayWall;
+
+            var frame = new GameObject("Frame").transform;
+            frame.gameObject.layer = root.gameObject.layer;
+            frame.SetParent(root, false);
+            Vector3 dir = (b - a).sqrMagnitude > 0f ? (b - a).normalized : new Vector3(alongX ? 1f : 0f, 0f, alongX ? 0f : 1f);
+            frame.localRotation = Quaternion.LookRotation(dir, Vector3.up);
+
+            // a low outline of the tray it will become: floor and knee-high rails, no mouth tips
+            float rail = _trayWallHeight * 0.35f;
+            float side = (width - _trayWall) * 0.5f;
+            BoardPiece.Create("Floor", frame, _lit, new Vector3(width, _trayFloor, length), _trayFloor * 0.5f,
+                new Vector3(0f, -_trayFloor * 0.5f, 0f), _rvSlotFloor);
+            BoardPiece.Create("Rail L", frame, _lit, new Vector3(_trayWall, rail, length), _trayWall * 0.5f, new Vector3(-side, rail * 0.5f, 0f), _rvSlotRail);
+            BoardPiece.Create("Rail R", frame, _lit, new Vector3(_trayWall, rail, length), _trayWall * 0.5f, new Vector3(side, rail * 0.5f, 0f), _rvSlotRail);
+            BoardPiece.Create("Rail End", frame, _lit, new Vector3(width, rail, _trayWall), _trayWall * 0.5f,
+                new Vector3(0f, rail * 0.5f, (length - _trayWall) * 0.5f), _rvSlotRail);
+
+            // the play badge stands square to the camera in the middle of the slot
+            var badge = new GameObject("Badge").transform;
+            badge.gameObject.layer = root.gameObject.layer;
+            badge.SetParent(root, false);
+            badge.localPosition = new Vector3(0f, _rvBadgeSize * 0.5f, 0f);
+            badge.rotation = Quaternion.identity;
+            MeshRenderer rim = BoardPiece.Create("Rim", badge, _lit, Vector3.one * _rvBadgeSize, _rvBadgeSize * 0.5f, new Vector3(0f, 0f, 4f), _rvBadgeRim);
+            rim.transform.localScale = new Vector3(1f, 1f, 0.12f);
+            MeshRenderer disc = BoardPiece.Create("Disc", badge, _lit, Vector3.one * (_rvBadgeSize * 0.84f), _rvBadgeSize * 0.42f, Vector3.zero, _rvBadgeColor);
+            disc.transform.localScale = new Vector3(1f, 1f, 0.12f);
+            MeshRenderer play = PlayTriangle(badge, _rvBadgeSize * 0.42f, _rvBadgeRim);
+            foreach (MeshRenderer r in new[] { rim, disc, play }) r.sortingOrder = 3;
+            _rvPulse = LMotion.Create(1f, 1f + _rvBadgePulse, 0.6f).WithEase(Ease.InOutSine).WithLoops(-1, LoopType.Yoyo)
+                .Bind(k => { if (badge != null) badge.localScale = Vector3.one * k; });
+
+            TapTarget tap = TapTarget.Create("Hit", root, Vector3.zero, OnScreen(alongX ? new Vector2(length, width) : new Vector2(width, length)));
+            tap.Tapped += () => RvSlotTapped?.Invoke();
+            for (int i = 0; i < capacity; i++) _occupiedCells.Add(mouth + towardClosed * i);
+            _rvSlot = root;
+        }
+
+        /// <summary>Take the RV Slot away (the container arrived, or the level is over).</summary>
+        public void HideRvSlot()
+        {
+            _rvPulse.TryCancel();
+            if (_rvSlot != null) Destroy(_rvSlot.gameObject);
+            _rvSlot = null;
+        }
+
+        // a flat play triangle facing the camera, pointing right, centred on its parent
+        private MeshRenderer PlayTriangle(Transform parent, float size, Color color)
+        {
+            var go = new GameObject("Play");
+            go.layer = parent.gameObject.layer;
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = new Vector3(0f, 0f, -8f);
+            float h = size * 0.5f, w = size * 0.866f;
+            var mesh = new Mesh { name = "Play" };
+            mesh.vertices = new[] { new Vector3(-w * 0.4f, h, 0f), new Vector3(w * 0.6f, 0f, 0f), new Vector3(-w * 0.4f, -h, 0f) };
+            mesh.triangles = new[] { 0, 1, 2 };
+            mesh.normals = new[] { Vector3.back, Vector3.back, Vector3.back };
+            mesh.RecalculateBounds();
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var renderer = go.AddComponent<MeshRenderer>();
+            renderer.sharedMaterial = _lit;
+            renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            renderer.receiveShadows = false;
+            BoardPiece.SetColor(renderer, color);
+            return renderer;
+        }
+
         /// <summary>Shrink the tube away after <paramref name="delay"/> seconds.</summary>
         public void RemoveTube(int tube, float delay)
         {
@@ -807,7 +913,11 @@ namespace Game.Views
 
         private void OnBuddyTapped(int id) => BuddyTapped?.Invoke(id);
 
-        private void OnDestroy() => _flash.TryCancel();
+        private void OnDestroy()
+        {
+            _flash.TryCancel();
+            _rvPulse.TryCancel();
+        }
 
         private sealed class TubeParts
         {

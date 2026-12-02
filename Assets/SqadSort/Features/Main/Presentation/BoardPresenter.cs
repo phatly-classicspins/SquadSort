@@ -38,7 +38,15 @@ namespace Game.Presentation
             _view.BuddyTapped += OnBuddyTapped;
             _view.TubeTapped += OnTubeTapped;
             _view.CellTapped += OnCellTapped;
+            _view.RvSlotTapped += OnRvSlotTapped;
         }
+
+        /// <summary>Squad Sort GDD §1.3 RV Slot: the screen offers one more container for a rewarded ad. While true and the
+        /// level still has its spare slot, the board draws that slot; tapping it raises <see cref="RvSlotTapped"/>.</summary>
+        public bool RvSlotOffered { get; set; }
+
+        /// <summary>The player tapped the RV Slot while the board takes taps.</summary>
+        public event Action RvSlotTapped;
 
         /// <summary>
         /// Raised once when the level stops accepting taps — won, or out of space. The argument is the
@@ -138,6 +146,7 @@ namespace Game.Presentation
                 if (!cell.IsFree)
                     ShowBuddy(cell.Occupant, cell.Pos);
 
+            RefreshRvSlot();   // before Layout: its cells count toward the fit, so the board stays put when the container arrives
             Layout();
             RefreshAwake();
             Changed?.Invoke();
@@ -205,6 +214,24 @@ namespace Game.Presentation
             _view.BuddyTapped -= OnBuddyTapped;
             _view.TubeTapped -= OnTubeTapped;
             _view.CellTapped -= OnCellTapped;
+            _view.RvSlotTapped -= OnRvSlotTapped;
+        }
+
+        private void OnRvSlotTapped()
+        {
+            if (_session == null || _ended || _shufflePicking || _removePicking) return;
+            RvSlotTapped?.Invoke();
+        }
+
+        /// <summary>Draw or take away the RV Slot to match <see cref="RvSlotOffered"/> and whether the spare slot is still free.</summary>
+        public void RefreshRvSlot()
+        {
+            if (_session == null) return;
+            Board board = _session.Board;
+            if (RvSlotOffered && board.State != BoardState.Won && board.SpareMouth is GridPos mouth)
+                _view.ShowRvSlot(ToGrid(mouth), Step(board.SpareDirection), Board.SquadSize);
+            else
+                _view.HideRvSlot();
         }
 
         // ------------------------------------------------------------------ input
@@ -410,6 +437,7 @@ namespace Game.Presentation
 
             if (result.State != BoardState.Playing)
             {
+                if (result.State == BoardState.Won) _view.HideRvSlot();
                 _ended = true;
                 LevelEnded?.Invoke(result.State, cleared);
             }

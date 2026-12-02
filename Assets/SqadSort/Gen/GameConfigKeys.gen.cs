@@ -79,5 +79,6 @@ namespace Game.Gen
         public static readonly ConfigKey<int> RetryBoosterMaxPerDay          = new("retry_booster_max_per_day");
         public static readonly ConfigKey<int> LevelLoopLastLevel             = new("level_loop_last_level");
         public static readonly ConfigKey<int> LevelLoopStartLevel            = new("level_loop_start_level");
+        public static readonly ConfigKey<int> WinBonusMaxAdsPerDay           = new("level_win_ad_max_per_day");
     }
 }

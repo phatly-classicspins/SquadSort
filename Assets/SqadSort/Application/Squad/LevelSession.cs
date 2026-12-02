@@ -39,6 +39,9 @@ namespace Game.Application
         public LevelDefinition Level { get; }
         public Board Board { get; }
         public int MovesMade { get; private set; }
+        /// <summary>A move this attempt that Undo could take back (Squad Sort GDD §1.5: Undo is greyed out without one).</summary>
+        public bool HasMoveToUndo => _history.Count > 0 && Board.State != BoardState.Won;
+
         public bool CanUndo => _history.Count > 0 && Charges(Booster.Undo) > 0 && Board.State != BoardState.Won;
 
         public int Charges(Booster booster) => _charges[booster];
