@@ -3,7 +3,7 @@ using NUnit.Framework;
 
 namespace SqadSort.SkuHeadlessTests.Meta
 {
-    /// <summary>Element popups once each (Hidden at level 8, House at level 20 — GDD §2.2b), and the Win progress bar.</summary>
+    /// <summary>Element popups once each (Hidden at level 10, House at level 20 — GDD §2.2b), and the Win progress bar.</summary>
     public class ElementMetaTests
     {
         TestStore store; EconomyTuning tuning; LevelProgressService svc;
@@ -18,9 +18,9 @@ namespace SqadSort.SkuHeadlessTests.Meta
         [Test]
         public void Each_element_is_introduced_once_at_its_level()
         {
-            Assert.That(svc.UnlockElementsFor(7), Is.Empty);
-            Assert.That(svc.UnlockElementsFor(8), Is.EqualTo(new[] { ElementId.Hidden }));
-            Assert.That(svc.UnlockElementsFor(8), Is.Empty, "replaying level 8 shows no popup");
+            Assert.That(svc.UnlockElementsFor(9), Is.Empty);
+            Assert.That(svc.UnlockElementsFor(10), Is.EqualTo(new[] { ElementId.Hidden }));
+            Assert.That(svc.UnlockElementsFor(10), Is.Empty, "replaying level 10 shows no popup");
             Assert.That(svc.UnlockElementsFor(20), Is.EqualTo(new[] { ElementId.House }));
             Assert.That(svc.UnlockElementsFor(25), Is.EqualTo(new[] { ElementId.Locked }));
             Assert.That(svc.UnlockElementsFor(30), Is.EqualTo(new[] { ElementId.Restricted }));
@@ -38,16 +38,16 @@ namespace SqadSort.SkuHeadlessTests.Meta
         public void A_failed_save_rolls_back_and_the_popup_comes_again()
         {
             store.Fail = true;
-            Assert.That(svc.UnlockElementsFor(8), Is.Empty);
+            Assert.That(svc.UnlockElementsFor(10), Is.Empty);
             Assert.That(svc.IsUnlocked(ElementId.Hidden), Is.False);
             store.Fail = false;
-            Assert.That(svc.UnlockElementsFor(8), Is.EqualTo(new[] { ElementId.Hidden }));
+            Assert.That(svc.UnlockElementsFor(10), Is.EqualTo(new[] { ElementId.Hidden }));
         }
 
-        [TestCase(1, 1, 7, ElementId.Hidden)]
-        [TestCase(7, 7, 7, ElementId.Hidden)]
-        [TestCase(8, 1, 12, ElementId.House)]
-        [TestCase(19, 12, 12, ElementId.House)]
+        [TestCase(1, 1, 9, ElementId.Hidden)]
+        [TestCase(9, 9, 9, ElementId.Hidden)]
+        [TestCase(10, 1, 10, ElementId.House)]
+        [TestCase(19, 10, 10, ElementId.House)]
         [TestCase(20, 1, 5, ElementId.Locked)]
         [TestCase(24, 5, 5, ElementId.Locked)]
         [TestCase(25, 1, 5, ElementId.Restricted)]

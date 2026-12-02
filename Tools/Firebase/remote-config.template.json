@@ -188,67 +188,67 @@
           "description": "SqadSort config key booster.remove.unlock_level",
           "valueType": "NUMBER"
         },
-        "booster_undo_coin_price": {
+        "booster_weak_coin_price": {
           "defaultValue": {
             "value": "900"
           },
-          "description": "SqadSort config key booster_undo_coin_price",
+          "description": "SqadSort config key booster_weak_coin_price",
           "valueType": "NUMBER"
         },
-        "booster_shuffle_coin_price": {
+        "booster_medium_coin_price": {
           "defaultValue": {
             "value": "1200"
           },
-          "description": "SqadSort config key booster_shuffle_coin_price",
+          "description": "SqadSort config key booster_medium_coin_price",
           "valueType": "NUMBER"
         },
-        "booster_remove_coin_price": {
+        "booster_strong_coin_price": {
           "defaultValue": {
             "value": "1500"
           },
-          "description": "SqadSort config key booster_remove_coin_price",
+          "description": "SqadSort config key booster_strong_coin_price",
           "valueType": "NUMBER"
         },
-        "booster_undo_coin_amount": {
+        "booster_weak_coin_amount": {
           "defaultValue": {
             "value": "3"
           },
-          "description": "SqadSort config key booster_undo_coin_amount",
+          "description": "SqadSort config key booster_weak_coin_amount",
           "valueType": "NUMBER"
         },
-        "booster_shuffle_coin_amount": {
+        "booster_medium_coin_amount": {
           "defaultValue": {
             "value": "3"
           },
-          "description": "SqadSort config key booster_shuffle_coin_amount",
+          "description": "SqadSort config key booster_medium_coin_amount",
           "valueType": "NUMBER"
         },
-        "booster_remove_coin_amount": {
+        "booster_strong_coin_amount": {
           "defaultValue": {
             "value": "3"
           },
-          "description": "SqadSort config key booster_remove_coin_amount",
+          "description": "SqadSort config key booster_strong_coin_amount",
           "valueType": "NUMBER"
         },
-        "booster_undo_ad_amount": {
+        "booster_weak_ad_amount": {
           "defaultValue": {
             "value": "1"
           },
-          "description": "SqadSort config key booster_undo_ad_amount",
+          "description": "SqadSort config key booster_weak_ad_amount",
           "valueType": "NUMBER"
         },
-        "booster_shuffle_ad_amount": {
+        "booster_medium_ad_amount": {
           "defaultValue": {
             "value": "1"
           },
-          "description": "SqadSort config key booster_shuffle_ad_amount",
+          "description": "SqadSort config key booster_medium_ad_amount",
           "valueType": "NUMBER"
         },
-        "booster_remove_ad_amount": {
+        "booster_strong_ad_amount": {
           "defaultValue": {
             "value": "1"
           },
-          "description": "SqadSort config key booster_remove_ad_amount",
+          "description": "SqadSort config key booster_strong_ad_amount",
           "valueType": "NUMBER"
         },
         "booster_unlock_gift": {
@@ -271,7 +271,7 @@
       "parameters": {
         "element_hidden_level": {
           "defaultValue": {
-            "value": "8"
+            "value": "10"
           },
           "description": "SqadSort config key element.hidden.level",
           "valueType": "NUMBER"
@@ -509,7 +509,7 @@
         },
         "rating_ios_app_id": {
           "defaultValue": {
-            "value": ""
+            "value": "6841328062"
           },
           "description": "SqadSort config key rating.ios_app_id",
           "valueType": "STRING"
