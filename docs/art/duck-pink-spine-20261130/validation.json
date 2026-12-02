@@ -1,0 +1,36 @@
+{
+  "runtime": "@esotericsoftware/spine-canvas@4.2.120",
+  "loaded": true,
+  "bones": 12,
+  "slots": 10,
+  "regions": 12,
+  "animations": [
+    {
+      "name": "idle",
+      "duration": 2.4000000953674316,
+      "timelines": 6,
+      "sampledFrames": 74
+    },
+    {
+      "name": "blink",
+      "duration": 1.399999976158142,
+      "timelines": 3,
+      "sampledFrames": 43
+    },
+    {
+      "name": "walk",
+      "duration": 0.6399999856948853,
+      "timelines": 9,
+      "sampledFrames": 21
+    },
+    {
+      "name": "celebrate",
+      "duration": 1.25,
+      "timelines": 7,
+      "sampledFrames": 39
+    }
+  ],
+  "finiteWorldVertices": true,
+  "nativeSpineEditorValidated": false,
+  "unityIntegrated": true
+}

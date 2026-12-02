@@ -3,6 +3,7 @@ using LitMotion;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using Spine.Unity;
 
 namespace Game.Views
 {
@@ -51,11 +52,77 @@ namespace Game.Views
         private GameObject _hiddenModel;
         private GameObject _modelClosedEyes;
         private Renderer[] _modelEyes;
+        private SkeletonAnimation _spine;
+        private string _spineClip;
+        private bool _spineWalking;
+        private bool _spineCelebrating;
+        private float _spineDepth;
+
+        /// <summary>Use a camera-facing 2D rig while keeping this buddy's grid motion and tap target.</summary>
+        public void SetSpine(SkeletonDataAsset data, float scale, float depth, Color? bodyTint = null)
+        {
+            if (data == null) return;
+            if (_spine != null)
+            {
+                _spine.UpdateComplete -= KeepSpineEyesClosed;
+                _spine.gameObject.SetActive(false);
+                Destroy(_spine.gameObject);
+            }
+            var go = new GameObject("Duck Spine");
+            go.layer = gameObject.layer;
+            go.transform.SetParent(_visual, false);
+            go.transform.localScale = Vector3.one * scale;
+            go.transform.rotation = Quaternion.identity;
+            _spine = go.AddComponent<SkeletonAnimation>();
+            _spineDepth = depth;
+            _spine.skeletonDataAsset = data;
+            _spine.Initialize(true);
+            if (bodyTint.HasValue)
+            {
+                var tint = bodyTint.Value;
+                foreach (string slotName in new[] { "body", "head", "wing-left", "wing-right" })
+                {
+                    var slot = _spine.Skeleton.FindSlot(slotName);
+                    if (slot == null) continue;
+                    slot.R = tint.r;
+                    slot.G = tint.g;
+                    slot.B = tint.b;
+                    slot.A = tint.a;
+                }
+            }
+            _spine.UpdateComplete += KeepSpineEyesClosed;
+            _spineClip = null;
+            ApplyFace();
+        }
+
+        private void KeepSpineEyesClosed(ISkeletonAnimation animation)
+        {
+            if (_awake || _spineWalking || _spineCelebrating) return;
+            _spine.Skeleton.SetAttachment("eye-left", "eye-closed-left");
+            _spine.Skeleton.SetAttachment("eye-right", "eye-closed-right");
+        }
+
+        private void UpdateSpinePose()
+        {
+            if (_spine == null) return;
+            string clip = _spineCelebrating ? "celebrate" : _spineWalking ? "walk" : "idle";
+            _spine.timeScale = _spineCelebrating ? 1.25f / MotionTokens.CelebrateHop : 1f;
+            if (_spineClip == clip) return;
+            _spineClip = clip;
+            _spine.AnimationState.SetAnimation(0, clip, !_spineCelebrating);
+        }
 
         /// <summary>Use authored meshes while retaining the existing motion and EventSystem target.</summary>
         public void SetModel(GameObject prefab, GameObject hiddenPrefab, float scale)
         {
             if (prefab == null) return;
+            if (_spine != null)
+            {
+                _spine.UpdateComplete -= KeepSpineEyesClosed;
+                _spine.gameObject.SetActive(false);
+                Destroy(_spine.gameObject);
+            }
+            _spine = null;
             if (_model != null) Destroy(_model);
             if (_hiddenModel != null) Destroy(_hiddenModel);
             if (_modelClosedEyes != null) Destroy(_modelClosedEyes);
@@ -208,6 +275,8 @@ namespace Game.Views
 
         public void PlaceAt(Vector3 localPosition)
         {
+            _spineWalking = false;
+            UpdateSpinePose();
             _move.TryCancel();
             _hop.TryCancel();
             transform.localPosition = localPosition;
@@ -238,14 +307,17 @@ namespace Game.Views
                     if (self == null) return;
                     self.localPosition = path[segments];
                     visual.localPosition = Vector3.zero;
+                    _spineWalking = false;
+                    UpdateSpinePose();
                     arrived?.Invoke();
                 })
                 .Bind(progress =>
                 {
+                    if (!_spineWalking) { _spineWalking = true; UpdateSpinePose(); }
                     int segment = Mathf.Min(segments - 1, Mathf.FloorToInt(progress));
                     float t = progress - segment;
                     self.localPosition = Vector3.LerpUnclamped(path[segment], path[segment + 1], t);
-                    visual.localPosition = new Vector3(0f, Mathf.Sin(t * Mathf.PI) * MotionTokens.HopHeight, 0f);
+                    visual.localPosition = _spine != null ? Vector3.zero : new Vector3(0f, Mathf.Sin(t * Mathf.PI) * MotionTokens.HopHeight, 0f);
                 });
             return duration;
         }
@@ -265,10 +337,11 @@ namespace Game.Views
                 })
                 .Bind(t =>
                 {
+                    if (!_spineCelebrating) { _spineCelebrating = true; UpdateSpinePose(); }
                     float elapsed = t * (hop + pop);
                     if (elapsed <= hop)
                     {
-                        float h = Mathf.Sin(elapsed / hop * Mathf.PI) * MotionTokens.CelebrateHopHeight;
+                        float h = _spine != null ? 0f : Mathf.Sin(elapsed / hop * Mathf.PI) * MotionTokens.CelebrateHopHeight;
                         visual.localPosition = new Vector3(0f, h, 0f);
                         visual.localScale = Vector3.one;
                     }
@@ -300,7 +373,15 @@ namespace Game.Views
             Tapped?.Invoke(Id);
         }
 
-        private void LateUpdate() => KeepHitSquare();
+        private void LateUpdate()
+        {
+            KeepHitSquare();
+            if (_spine != null)
+            {
+                _spine.transform.rotation = Quaternion.identity;
+                _spine.transform.position = _visual.position + Vector3.back * (_spineDepth * _visual.lossyScale.x);
+            }
+        }
 
         private void KeepHitSquare()
         {
@@ -325,6 +406,16 @@ namespace Game.Views
 
         private void ApplyFace()
         {
+            if (_spine != null)
+            {
+                _spine.gameObject.SetActive(!_hidden);
+                if (_model != null) _model.SetActive(false);
+                if (_hiddenModel != null) _hiddenModel.SetActive(_hidden);
+                if (_modelClosedEyes != null) _modelClosedEyes.SetActive(false);
+                _eyesClosed.SetActive(false);
+                UpdateSpinePose();
+                return;
+            }
             if (_model != null)
             {
                 _model.SetActive(!_hidden || _hiddenModel == null);

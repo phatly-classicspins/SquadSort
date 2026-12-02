@@ -1,0 +1,16 @@
+{
+  "status": "Spine 4.2 region-rig prototype",
+  "nativeSpineProject": false,
+  "bones": 12,
+  "slots": 10,
+  "parts": 12,
+  "animations": [
+    "idle",
+    "blink",
+    "walk",
+    "celebrate"
+  ],
+  "source": "built-in image_gen layered-parts reconstruction",
+  "runtime": "@esotericsoftware/spine-canvas 4.2.120",
+  "integration": "not installed into Unity gameplay"
+}

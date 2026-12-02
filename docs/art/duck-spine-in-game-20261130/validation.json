@@ -1,0 +1,29 @@
+{
+  "unity": "6000.3.13f1",
+  "spineUnity": "4.2-2026-10-29",
+  "colorId": 6,
+  "duckScale": 0.42,
+  "dataScale": 1,
+  "depthOffset": 16,
+  "observed": {
+    "duckInstances": 2,
+    "idle": true,
+    "sleepEyesClosed": true,
+    "awakeEyesOpen": true,
+    "gridMovementViaExistingInputHandler": true,
+    "walkToIdle": true,
+    "celebrateViaViewFixture": true,
+    "naturalSquadCompletion": false
+  },
+  "realProgressUnchanged": true,
+  "realCoinsUnchanged": true,
+  "engineFreeTestsPassed": 482,
+  "typecheck": "Game.Views passed",
+  "runtimeConsoleErrors": 0,
+  "skipped": [
+    "EditMode suite: no persistent Editor-side production code change",
+    "PlayMode suite: CI-owned and unverified",
+    "Keyed Slow test: not configured",
+    "Device/player build: not run"
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "duckMapping": {
+    "3": "lime sailor",
+    "6": "blue goggles",
+    "8": "pink bow",
+    "remaining": "neutral duck tinted from LookLibrary"
+  },
+  "sleepPreserved": true,
+  "sleepAttachmentRuntimeAssertion": "PASS: 8 Spine ducks; sleeping eye attachments preserved",
+  "housePrefabUnchanged": true,
+  "engineFreeTests": {
+    "passed": 482,
+    "failed": 0
+  },
+  "Game.ViewsTypecheck": "passed",
+  "consoleErrors": 0,
+  "realProgressUnchanged": true,
+  "realCoinsUnchanged": true,
+  "observedStates": [
+    "level20 sleeping",
+    "level20 awake after actual EventSystem movement",
+    "lime visual fixture only"
+  ],
+  "captureResolution": [
+    1080,
+    1920
+  ],
+  "skipped": [
+    "keyed slow gate: not configured",
+    "local PlayMode suite: repository policy",
+    "EditMode suite: no Editor implementation changed",
+    "player build: not run"
+  ],
+  "scope": "Character art only. Existing environment, houses, trays and HUD retained."
+}
